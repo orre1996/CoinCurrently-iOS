@@ -81,11 +81,15 @@ final actor CryptoDetailRepositoryImp: CryptoDetailRepository {
         self.cachedCryptoCandles = [:]
     }
     
-    private var hasLoadedFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
 
     func ensureCacheLoaded() async {
-        guard !hasLoadedFromStorage else { return }
-        hasLoadedFromStorage = true
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         widgetCurrencies = await storageManager.load(type: LocalStorageKeys.widgets) ?? []
         if let bitcoin: CurrencyDataModel = await networkManager.getCached(endpoint: .coin(id: "bitcoin", sparkline: true, useFreeEndpoint: true)) {
             cachedBitcoin = CachedData(data: bitcoin, date: Date())

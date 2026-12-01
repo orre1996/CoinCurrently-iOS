@@ -38,11 +38,15 @@ final actor TrendingRepositoryImp: TrendingRepository {
         self.cachedTrendingCoins = nil
     }
     
-    private var hasLoadedFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
     
     func ensureCacheLoaded() async {
-        guard !hasLoadedFromStorage else { return }
-        hasLoadedFromStorage = true
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         if let trending: TrendingItems = await networkManager.getCached(endpoint: .trending) {
             cachedTrending = CachedData(data: trending, date: Date())
             let ids = trending.coins?.compactMap { $0.item?.id } ?? []

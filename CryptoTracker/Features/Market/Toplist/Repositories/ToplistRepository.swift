@@ -48,19 +48,27 @@ final actor ToplistRepositoryImp: ToplistRepository {
         self.cachedFavorites = CachedData(data: [], date: Date.tenYearsAgo)
     }
     
-    private var hasLoadedFromStorage = false
-    private var hasLoadedFavoritesFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
+    private let favoritesLoadGate = AsyncOnceGate()
     
     func ensureFavoritesLoaded() async {
-        guard !hasLoadedFavoritesFromStorage else { return }
-        hasLoadedFavoritesFromStorage = true
+        await favoritesLoadGate.runIfNeeded {
+            await self.loadFavoritesFromStorage()
+        }
+    }
+
+    private func loadFavoritesFromStorage() async {
         cachedFavorites = await coreDataManager.get(forKey: .favorites) ?? CachedData(data: [], date: Date.tenYearsAgo)
     }
     
     func ensureCacheLoaded() async {
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         await ensureFavoritesLoaded()
-        guard !hasLoadedFromStorage else { return }
-        hasLoadedFromStorage = true
         
         let currency: CurrencyModel = SettingsManager.shared.get(key: GlobalSettingKey.selectedCurrency) ?? CurrencyModel()
         

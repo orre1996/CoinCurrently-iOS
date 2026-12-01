@@ -25,7 +25,7 @@ final actor GasFeesRepositoryImp: GasFeesRepository {
 
     private let networkManager: NetworkManager
     private let firebaseManager: FirebaseManager
-    private var hasLoadedFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
     
     init(
         networkManager: NetworkManager = NetworkManagerImp.shared,
@@ -38,8 +38,12 @@ final actor GasFeesRepositoryImp: GasFeesRepository {
     }
     
     func ensureCacheLoaded() async {
-        guard !hasLoadedFromStorage else { return }
-        hasLoadedFromStorage = true
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         if let gasFees: GasFees = await networkManager.getCached(endpoint: .gasFees(includeHistory: false)) {
             cachedGasFees = CachedData(data: gasFees, date: Date())
         }

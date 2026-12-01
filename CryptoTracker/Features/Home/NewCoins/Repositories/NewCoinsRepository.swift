@@ -29,11 +29,15 @@ final actor NewCoinsRepositoryImp: NewCoinsRepository {
         self.cachedNewCoins = nil
     }
     
-    private var hasLoadedFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
     
     func ensureCacheLoaded() async {
-        guard !hasLoadedFromStorage else { return }
-        hasLoadedFromStorage = true
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         if let coins: [CoinsListModel] = await networkManager.getCached(endpoint: .newCoins) {
             let ids = coins.sorted(by: { ($0.activated_at ?? 0) > ($1.activated_at ?? 0) }).compactMap { $0.id }.prefix(25)
             if !ids.isEmpty {

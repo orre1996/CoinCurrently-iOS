@@ -20,6 +20,7 @@ final actor FearGreedRepositoryImp: FearGreedRepository {
     private let networkManager: NetworkManager
 
     var cachedFearGreed: CachedData<FearGreed>?
+    private let cacheLoadGate = AsyncOnceGate()
 
     init(networkManager: NetworkManager = NetworkManagerImp.shared) {
         self.networkManager = networkManager
@@ -27,6 +28,12 @@ final actor FearGreedRepositoryImp: FearGreedRepository {
     }
 
     func ensureCacheLoaded() async {
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         if let fearGreed: FearGreed = await networkManager.getCached(endpoint: .fearAndGreed) {
             cachedFearGreed = CachedData(data: fearGreed, date: Date())
         }

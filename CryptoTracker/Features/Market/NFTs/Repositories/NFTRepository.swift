@@ -34,11 +34,15 @@ final actor NFTRepositoryImp: NFTRepository {
         self.cachedPlatforms = nil
     }
     
-    private var hasLoadedFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
     
     func ensureCacheLoaded() async {
-        guard !hasLoadedFromStorage else { return }
-        hasLoadedFromStorage = true
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         if let platforms: [NFTPlatform] = await networkManager.getCached(endpoint: .nftPlatforms) {
             cachedPlatforms = CachedData(data: platforms, date: Date())
             for platform in [NFTPlatform(id: "all", name: "All Chains", image: nil)] + platforms {

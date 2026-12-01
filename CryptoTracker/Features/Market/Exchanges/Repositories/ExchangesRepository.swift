@@ -27,11 +27,15 @@ final actor ExchangesRepositoryImp: ExchangesRepository {
         self.cachedExchanges = nil
     }
     
-    private var hasLoadedFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
     
     func ensureCacheLoaded() async {
-        guard !hasLoadedFromStorage else { return }
-        hasLoadedFromStorage = true
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         if let exchanges: [ExchangeModel] = await networkManager.getCached(endpoint: .exchanges) {
             cachedExchanges = CachedData(data: exchanges, date: Date())
         }

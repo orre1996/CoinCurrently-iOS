@@ -232,14 +232,14 @@ class HomeViewModelImp: HomeViewModel {
 
     private func publishCachedWinnersAndLosers() async {
         await winnersLosersRepository.ensureCacheLoaded()
-        let timeFrame = "7"
+        let timeFrame = PriceChange.sevenDays.rawValue
 
         if let winners = await winnersLosersRepository.cachedWinnersCoins[timeFrame]?.data, !winners.isEmpty {
             winnersList = Array(winners.sorted(by: { ($0.price_change_percentage_7d_in_currency ?? 0) > ($1.price_change_percentage_7d_in_currency ?? 0) }).prefix(homeListPreviewCount))
         }
 
         if let losers = await winnersLosersRepository.cachedLosersCoins[timeFrame]?.data, !losers.isEmpty {
-            losersList = Array(losers.sorted(by: { ($0.price_change_percentage_7d_in_currency ?? 0) > ($1.price_change_percentage_7d_in_currency ?? 0) }).prefix(homeListPreviewCount))
+            losersList = Array(losers.sorted(by: { ($0.price_change_percentage_7d_in_currency ?? 0) < ($1.price_change_percentage_7d_in_currency ?? 0) }).prefix(homeListPreviewCount))
         }
     }
 

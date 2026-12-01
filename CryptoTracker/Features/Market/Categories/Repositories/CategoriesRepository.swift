@@ -26,11 +26,15 @@ final actor CategoriesRepositoryImp: CategoriesRepository {
         self.cachedCategories = [:]
     }
     
-    private var hasLoadedFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
     
     func ensureCacheLoaded() async {
-        guard !hasLoadedFromStorage else { return }
-        hasLoadedFromStorage = true
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         for sortOption in SortOption.sectorOptions {
             if let categories: [CryptoCategory] = await networkManager.getCached(endpoint: .allCategories(sortOption: sortOption)) {
                 cachedCategories[sortOption.categoriesApiValue] = CachedData(data: categories, date: Date())

@@ -15,7 +15,6 @@ struct SelectCoinsSheet: View {
     
     @ScaledMetric private var scale: CGFloat = 1
 
-    let fromScreen: ScreenLabel
     let coins: [Toplist]
     @Binding var selectedCoins: [Toplist]
     
@@ -134,11 +133,6 @@ struct SelectCoinsSheet: View {
                 fullWidth: true,
                 opaqueBackground: true,
                 action: {
-                    if !selectedCoins.isEmpty {
-                        AnalyticsManager.shared.log(
-                            CoinFilterCleared(fromScreen: fromScreen)
-                        )
-                    }
                     selectedCoins.removeAll()
                 }
             )
@@ -166,20 +160,8 @@ struct SelectCoinsSheet: View {
     private func toggleCoin(_ coin: Toplist) {
         if selectedCoins.contains(where: { $0.id == coin.id }) {
             selectedCoins.removeAll(where: { $0.id == coin.id })
-            AnalyticsManager.shared.log(
-                CoinFilterRemoved(
-                    fromScreen: fromScreen,
-                    coinName: coin.name ?? ""
-                )
-            )
         } else {
             selectedCoins.append(coin)
-            AnalyticsManager.shared.log(
-                CoinFilterAdded(
-                    fromScreen: fromScreen,
-                    coinName: coin.name ?? ""
-                )
-            )
         }
     }
 }

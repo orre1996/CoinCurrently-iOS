@@ -13,7 +13,6 @@ struct CryptoDetailOverviewView: View {
     let prices: [Double]?
     let totalMarketCap: Double?
     let alerts: [AlertCoin]?
-    let fromScreen: ScreenLabel
     
     @Binding var isSelectingCurrency: Bool
     @Binding var selectedCurrency: CurrencyModel
@@ -49,7 +48,6 @@ struct CryptoDetailOverviewView: View {
             CommunitySentimentView(
                 sentimentVotesUpPercentage: cryptoDetailModel?.sentiment_votes_up_percentage,
                 sentimentVotesDownPercentage: cryptoDetailModel?.sentiment_votes_down_percentage,
-                fromScreen: fromScreen,
                 showCommunitySentimentHelp: $showCommunitySentimentHelp
             )
             
@@ -57,7 +55,6 @@ struct CryptoDetailOverviewView: View {
             if showsCurrencyConverter {
                 CurrencyConverterView(
                     cryptoDetailModel: cryptoDetailModel,
-                    fromScreen: fromScreen,
                     isSelectingCurrency: $isSelectingCurrency,
                     selectedCurrency: $selectedCurrency
                 )

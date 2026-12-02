@@ -82,9 +82,6 @@ struct DerivativeDetailScreen: View {
                                 accessibilityLabel: Localization.format("Sort, currently selected: %@", Localization.string(viewModel.selectedSortOption.accessibilityTitle)),
                                 icon: .sort,
                                 action: {
-                                    AnalyticsManager.shared.log(
-                                        SheetOpened(fromScreen: .derivativeDetail, sheet: .sortBy)
-                                    )
                                     isSortShowing = true
                                 }
                             )
@@ -149,12 +146,6 @@ struct DerivativeDetailScreen: View {
                 if !accessibilityVoiceOverEnabled {
                     ScrollUpButton(
                         action: {
-                            AnalyticsManager.shared.log(
-                                ScrollToTopPressed(
-                                    fromScreen: .derivativeDetail,
-                                    selectedTabName: currentPage.derivativeDetailPageTabName
-                                )
-                            )
                             currenciesScrollToTop.toggle()
                         },
                         isVisible: showScrollToTopButton
@@ -236,19 +227,11 @@ struct DerivativeDetailScreen: View {
                 group.addTask { await viewModel.getBitcoin() }
             }
         }
-        .onChange(of: currentPage) { _, page in
-            AnalyticsManager.shared.log(
-                TabChanged(fromScreen: .derivativeDetail, selectedTabName: page.derivativeDetailPageTabName)
-            )
-        }
         .sheet(isPresented: $isSortShowing) {
             ToplistSortBySheet(
                 options: SortOption.derivativeDetailOptions,
                 selectedSortOption: viewModel.selectedSortOption,
                 newOptionSelected: { option in
-                    AnalyticsManager.shared.log(
-                        SortOptionSelected(fromScreen: .derivativeDetail, option: viewModel.selectedSortOption)
-                    )
                     Task {
                         await viewModel.setNewSortOption(
                             newSortOption: option
@@ -418,9 +401,6 @@ struct DerivativeDetailScreen: View {
                 imageUrl: viewModel.toplist?.first(where: { $0.symbol?.lowercased() == derivative.base?.lowercased() })?.image,
                 hasToplist: viewModel.toplist != nil,
                 derivativeSelected: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .derivativeDetail, sheet: .derivativeDetailSheet)
-                    )
                     selectedItem = derivative
                 }
             )
@@ -439,9 +419,6 @@ struct DerivativeDetailScreen: View {
                 imageUrl: viewModel.toplist?.first(where: { $0.symbol?.lowercased() == derivative.base?.lowercased() })?.image,
                 hasToplist: viewModel.toplist != nil,
                 derivativeSelected: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .derivativeDetail, sheet: .derivativeDetailSheet)
-                    )
                     selectedItem = derivative
                 }
             )

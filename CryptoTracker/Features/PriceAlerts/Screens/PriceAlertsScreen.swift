@@ -73,9 +73,6 @@ struct PriceAlertsScreen: View {
                     ActivityIndicator(size: 20)
                 } else if viewModel.hasPush {
                     Button(action: {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .priceAlerts, sheet: .coinSearch)
-                        )
                         isAlertByPriceSelected = true
                         priceInput = 0.0
                         percentInput = 10.0
@@ -138,7 +135,6 @@ struct PriceAlertsScreen: View {
         .sheet(isPresented: $isSelectingCoin) {
             SearchScreen(
                 screenCase: .search(list: .onlyCoins),
-                fromScreen: .priceAlerts,
                 isSheet: true,
                 highlightId: nil,
                 hideId: nil,
@@ -159,9 +155,6 @@ struct PriceAlertsScreen: View {
                             return
                         }
                         
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .priceAlerts, sheet: .newPriceAlert)
-                        )
                         
                         self.selectedCoin = selectedCoin
                     }
@@ -180,9 +173,6 @@ struct PriceAlertsScreen: View {
                 isRecurringAlertOn: $isRecurringAlertOn,
                 selectedDirection: $selectedDirection,
                 selectNewCurrency: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .priceAlerts, sheet: .currencySelector)
-                    )
                     
                     tempCoin = selectedCoin
                     selectedCoin = nil
@@ -190,7 +180,6 @@ struct PriceAlertsScreen: View {
                 },
                 addNewAlert: { alert in
                     isAddingAlert = true
-                    let inputType: PriceAlertInputType = isAlertByPriceSelected ? .price : .percent
                     
                     Task {
                         switch await viewModel.addPriceAlert(alertCoin: alert) {
@@ -200,14 +189,6 @@ struct PriceAlertsScreen: View {
                                 type: .success
                             )
                             
-                            AnalyticsManager.shared.log(
-                                PriceAlertAdded(
-                                    fromScreen: .priceAlerts,
-                                    coinName: selectedCoin?.name ?? "",
-                                    isRecurring: alert.resetThreshold != nil,
-                                    inputType: inputType
-                                )
-                            )
                             
                             selectedCoin = nil
                         case .fcmTokenUnavailable:
@@ -234,9 +215,6 @@ struct PriceAlertsScreen: View {
             CurrencyOptionsSheet(
                 selectedSortOption: selectedAlertCurrencyModel,
                 newOptionSelected: {
-                    AnalyticsManager.shared.log(
-                        CurrencySelected(fromScreen: .priceAlerts, currency: $0.currency)
-                    )
                     selectedAlertCurrencyModel = $0
                 }
             )
@@ -292,9 +270,6 @@ struct PriceAlertsScreen: View {
                                     await viewModel.deleteAlert(alert: alert)
                                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                                     isLoading = false
-                                    AnalyticsManager.shared.log(
-                                        PriceAlertDeleted(fromScreen: .priceAlerts, coinName: currentCoin?.name ?? "")
-                                    )
                                     showSnackBar(
                                         message: Localization.format("%@ alert deleted.", currentCoin?.symbol?.uppercased() ?? Localization.string("Coin")),
                                         type: .success
@@ -334,9 +309,6 @@ struct PriceAlertsScreen: View {
             subTitle: Localization.string("Enable push notifications in your device settings to receive price alerts."),
             buttonTitle: Localization.string("Open Settings"),
             buttonAction: {
-                AnalyticsManager.shared.log(
-                    OpenNotificationSettingsPressed(fromScreen: .priceAlerts)
-                )
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)
                 }
@@ -363,15 +335,6 @@ struct PriceAlertsScreen: View {
                 await viewModel.toggleBigMover()
                 isLoading = false
 
-                if viewModel.isPriceAlertsOn {
-                    AnalyticsManager.shared.log(
-                        EnabledBigMoveAlerts(fromScreen: .priceAlerts)
-                    )
-                } else {
-                    AnalyticsManager.shared.log(
-                        DisabledBigMoveAlerts(fromScreen: .priceAlerts)
-                    )
-                }
             }
         }
         .cardBackground()

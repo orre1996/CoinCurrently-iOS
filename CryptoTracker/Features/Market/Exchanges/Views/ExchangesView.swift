@@ -84,9 +84,6 @@ struct ExchangesView: View {
             if !accessibilityVoiceOverEnabled {
                 ScrollUpButton(
                     action: {
-                        AnalyticsManager.shared.log(
-                            ScrollToTopPressed(fromScreen: .exchanges)
-                        )
                         exchangesScrollToTop.toggle()
                     },
                     isVisible: showScrollToTopButton
@@ -123,7 +120,6 @@ struct ExchangesView: View {
         .sheet(isPresented: $isSearchShowing) {
             SearchScreen(
                 screenCase: .search(list: .exchanges),
-                fromScreen: .exchanges,
                 isSheet: true,
                 highlightId: nil,
                 hideId: nil,
@@ -136,9 +132,6 @@ struct ExchangesView: View {
                 options: SortOption.exchangesOptions,
                 selectedSortOption: viewModel.selectedSortOption,
                 newOptionSelected: { option in
-                    AnalyticsManager.shared.log(
-                        SortOptionSelected(fromScreen: .exchanges, option: option)
-                    )
 
                     Task {
                         await viewModel.setNewSortOption(newSortOption: option)
@@ -148,9 +141,6 @@ struct ExchangesView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .tabDoubleTapped, object: nil)) { notification in
             if let index = notification.userInfo?[String.tabIndex] as? Int, index == 2, currentPage == 3 {
-                AnalyticsManager.shared.log(
-                    TabBarDoubleTapped(fromScreen: .exchanges)
-                )
 
                 exchangesScrollToTop.toggle()
             }
@@ -161,9 +151,6 @@ struct ExchangesView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button(action: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .exchanges, sheet: .coinSearch)
-                    )
                     isSearchShowing = true
                 }, label: {
                     Image.search
@@ -184,9 +171,6 @@ struct ExchangesView: View {
                     accessibilityLabel: Localization.format("Sort, currently selected: %@", Localization.string(viewModel.selectedSortOption.accessibilityTitle)),
                     icon: .sort,
                     action: {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .exchanges, sheet: .sortBy)
-                        )
                         isSortShowing = true
                     }
                 )

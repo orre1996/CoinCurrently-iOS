@@ -137,7 +137,6 @@ struct ExchangeDetailScreen: View {
                                 )
                                 
                                 ChartTimeframeButtonsView(
-                                    fromScreen: .exchangeDetail,
                                     chartButtons: ChartButton.getButtons(from: .aDay, to: .aYear),
                                     selectedNumber: viewModel.selectedTimeFrame.rawValue,
                                     reader: reader,
@@ -157,7 +156,6 @@ struct ExchangeDetailScreen: View {
                                         headerLabel: "Pair",
                                         showVolumeOverride: true,
                                         useExchangeStyle: true,
-                                        fromScreen: .exchangeDetail,
                                         selectedSortOption: viewModel.selectedSortOption,
                                         errorMessage: listSubject,
                                         isSortShowing: $isSortShowing
@@ -192,12 +190,6 @@ struct ExchangeDetailScreen: View {
                         if !accessibilityVoiceOverEnabled {
                             ScrollUpButton(
                                 action: {
-                                    AnalyticsManager.shared.log(
-                                        ScrollToTopPressed(
-                                            fromScreen: .exchangeDetail,
-                                            selectedTabName: currentPage.exchangeDetailPageTabName
-                                        )
-                                    )
                                     scrollToTop.toggle()
                                 },
                                 isVisible: showScrollToTopButton && currentPage == 0
@@ -240,19 +232,11 @@ struct ExchangeDetailScreen: View {
         .refreshable {
             await viewModel.refresh()
         }
-        .onChange(of: currentPage) { _, page in
-            AnalyticsManager.shared.log(
-                TabChanged(fromScreen: .exchangeDetail, selectedTabName: page.exchangeDetailPageTabName)
-            )
-        }
         .sheet(isPresented: $isSortShowing) {
             ToplistSortBySheet(
                 options: SortOption.exchangeDetailOptions,
                 selectedSortOption: viewModel.selectedSortOption,
                 newOptionSelected: { option in
-                    AnalyticsManager.shared.log(
-                        SortOptionSelected(fromScreen: .exchangeDetail, option: option)
-                    )
                     Task {
                         await viewModel.setNewSortOption(newSortOption: option)
                     }

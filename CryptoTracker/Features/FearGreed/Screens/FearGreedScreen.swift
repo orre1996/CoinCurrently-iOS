@@ -120,7 +120,6 @@ struct FearGreedScreen: View {
                         )
                         
                         ChartTimeframeButtonsView(
-                            fromScreen: .fearGreed,
                             chartButtons: ChartButton.getButtons(from: .aWeek, to: .max),
                             selectedNumber: viewModel.timeChart.rawValue,
                             reader: reader,
@@ -165,9 +164,6 @@ struct FearGreedScreen: View {
         .navigationPopGestureDisabled(viewModel.isDragging)
         .toolbar {
             Button(action: {
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .fearGreed, sheet: .fearGreedHelp)
-                )
                 showInfoSheet = true
             }, label: {
                 Image.info

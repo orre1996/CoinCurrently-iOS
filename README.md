@@ -45,7 +45,7 @@ CoinCurrently does not ask for an email or password. Portfolio holdings, transac
 
 The app uses a few third-party SDKs. None of them require a name, email, or phone number, so there is still no personal account.
 
-- **[Aptabase](https://aptabase.com)** is a privacy-focused analytics service. The app sends named product events (for example which screen opened). It is not an advertising SDK and does not build a marketing profile.
+- **[Aptabase](https://aptabase.com)** is a privacy-focused analytics service. The app sends one event per UTC day so daily active users can be counted. It does not record screens, taps, or a marketing profile.
 - **[Firebase](https://firebase.google.com)** starts only when `GoogleService-Info.plist` is included. It signs in anonymously — a random ID on the device, not an email. Price alerts need that so Firebase Cloud Messaging can issue an FCM token. The backend uses the token to send a push when a price hits; without it, the phone cannot receive alert notifications.
 
 See the [Privacy Policy](https://coincurrently.app/privacy).
@@ -201,10 +201,10 @@ Without that backend, markets still load from the keyless CoinGecko API, and the
    - App Attest
 
    A free personal team cannot enable push, associated domains, or iCloud.
-3. `Config/Secrets.plist` is optional and gitignored. With no file, or with the example placeholders, the app calls CoinGecko's keyless API and skips analytics. Copy `Config/Secrets.example.plist` to `Config/Secrets.plist` when you have a backend or an Aptabase key:
+3. `Config/Secrets.plist` is optional and gitignored. With no file, or with the example placeholders, the app calls CoinGecko's keyless API and skips daily active tracking. Copy `Config/Secrets.example.plist` to `Config/Secrets.plist` when you have a backend or an Aptabase key:
    - `API_BASE_URL` — your backend, with no trailing slash. Leave `https://api.example.com` to keep the keyless CoinGecko API. A real URL proxies markets through `{API_BASE_URL}/crypto/api/v3/...` and enables the first-party routes above.
    - `BACKEND_API_KEY` — sent as `x-coin-currently-key` when it is not the example placeholder. The keyless CoinGecko calls do not send it.
-   - `APTABASE_APP_KEY` — analytics stay off while this is empty or `A-XX-0000000000`.
+   - `APTABASE_APP_KEY` — daily active tracking stays off while this is empty or `A-XX-0000000000`.
 4. When `Config/Secrets.plist` exists, the CoinCurrently, CryptoWidgetExtension, and CoinCurrentlyWatch targets copy it into the bundle. Widgets and Watch read the same file.
 5. Firebase, anonymous sign-in, and price-alert push stay off until a real `GoogleService-Info.plist` is in the bundle. The app launches without that file. `GOOGLE_APP_ID` has to look like `1:<digits>:ios:<hex>`. The placeholders in `Config/GoogleService-Info.example.plist` do not match that, so copying the example file does not turn Firebase on. Put a real plist at `CryptoTracker/GoogleService-Info.plist` for the app and `CryptoWidget/GoogleService-Info.plist` for widgets. Those files are gitignored. The watch app does not use Firebase.
 

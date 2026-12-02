@@ -82,9 +82,6 @@ struct WalletDetailsScreen: View {
                         showDeletePopup = false
                         
                         if $0 {
-                            AnalyticsManager.shared.log(
-                                WalletDeleted(fromScreen: .walletDetails)
-                            )
                             Task {
                                 await viewModel.deleteWallet()
                                 presentationMode.wrappedValue.dismiss()
@@ -126,9 +123,6 @@ struct WalletDetailsScreen: View {
             RenameWalletSheet(
                 initialName: viewModel.wallet.walletName ?? "",
                 renameWallet: { newName in
-                    AnalyticsManager.shared.log(
-                        WalletRenamed(fromScreen: .walletDetails)
-                    )
                     Task {
                         await viewModel.renameWallet(newName: newName)
                     }
@@ -147,9 +141,6 @@ struct WalletDetailsScreen: View {
     private var toolbarMenuButton: some View {
         Menu {
             Button(action: {
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .walletDetails, sheet: .renameWallet)
-                )
                showRenameSheet = true
             }, label: {
                 HStack(spacing: 8) {
@@ -162,9 +153,6 @@ struct WalletDetailsScreen: View {
             })
             
             Button(action: {
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .walletDetails, sheet: .deleteWallet)
-                )
                 showDeletePopup = true
             }, label: {
                 HStack(spacing: 8) {
@@ -210,11 +198,6 @@ struct WalletDetailsScreen: View {
                         .padding(12)
                         .onTapGesture {
                             viewModel.toggleHideData()
-                            if viewModel.hideData {
-                                AnalyticsManager.shared.log(PortfolioDataHide(fromScreen: .walletDetails))
-                            } else {
-                                AnalyticsManager.shared.log(PortfolioDataShow(fromScreen: .walletDetails))
-                            }
                         }
                         .accessibilityLabel(Localization.string(viewModel.hideData ? "Show wallet data" : "Hide wallet data"))
                 }
@@ -223,9 +206,6 @@ struct WalletDetailsScreen: View {
             Spacer(minLength: 0)
             
             Button(action: {
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .walletDetails, sheet: .walletInfo)
-                )
                 showWalletInfo = true
             }, label: {
                 Image.info
@@ -408,13 +388,6 @@ struct WalletDetailsScreen: View {
                     index: 0,
                     totalCount: totalCount,
                     navigateToCoin: {
-                        AnalyticsManager.shared.log(
-                            Navigate(
-                                fromScreen: .walletDetails,
-                                toScreen: .cryptoDetail,
-                                coinName: viewModel.coin.name ?? ""
-                            )
-                        )
                         navigationViewModel.navPath.append(
                             NavigationScreens.CryptoDetail(
                                 currencyDataModel: viewModel.coin.toCryptoDetail
@@ -439,14 +412,6 @@ struct WalletDetailsScreen: View {
                         guard let coin else {
                             return
                         }
-
-                        AnalyticsManager.shared.log(
-                            Navigate(
-                                fromScreen: .walletDetails,
-                                toScreen: .cryptoDetail,
-                                coinName: coin.name ?? ""
-                            )
-                        )
 
                         navigationViewModel.navPath.append(
                             NavigationScreens.CryptoDetail(

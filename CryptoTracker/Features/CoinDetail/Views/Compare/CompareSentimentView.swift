@@ -15,7 +15,6 @@ struct CompareSentimentView: View {
     
     let mainCryptoInfo: CurrencyDataModel?
     let compareCryptoInfo: CurrencyDataModel?
-    let fromScreen: ScreenLabel
     @Binding var showCommunitySentimentHelp: Bool
     
     var body: some View {
@@ -38,9 +37,6 @@ struct CompareSentimentView: View {
             Spacer(minLength: 16)
             
             Button(action: {
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: fromScreen, sheet: .communitySentimentHelp)
-                )
                 showCommunitySentimentHelp = true
             }, label: {
                 Image.info

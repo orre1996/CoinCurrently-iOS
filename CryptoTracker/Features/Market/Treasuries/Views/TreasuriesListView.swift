@@ -101,9 +101,6 @@ struct TreasuriesListView: View {
             if !accessibilityVoiceOverEnabled {
                 ScrollUpButton(
                     action: {
-                        AnalyticsManager.shared.log(
-                            ScrollToTopPressed(fromScreen: .treasuries)
-                        )
                         treasuriesScrollToTop.toggle()
                     },
                     isVisible: showScrollToTopButton
@@ -160,9 +157,6 @@ struct TreasuriesListView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .tabDoubleTapped, object: nil)) { notification in
             if let index = notification.userInfo?[String.tabIndex] as? Int, index == 2, currentPage == 2 {
-                AnalyticsManager.shared.log(
-                    TabBarDoubleTapped(fromScreen: .treasuries)
-                )
 
                 treasuriesScrollToTop.toggle()
             }

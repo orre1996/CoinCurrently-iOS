@@ -13,7 +13,6 @@ struct SelectDateSheet: View {
     
     @ScaledMetric private var scale: CGFloat = 1
     
-    let fromScreen: ScreenLabel
     @Binding var selectedOption: DateOption
     let selectCustomDate: () -> Void
     
@@ -49,12 +48,6 @@ struct SelectDateSheet: View {
                                 return false
                             }(),
                             didSelectOption: {
-                                AnalyticsManager.shared.log(
-                                    DateFilterOptionSelected(
-                                        fromScreen: fromScreen,
-                                        option: option.title
-                                    )
-                                )
                                 if case .custom = option {
                                     selectCustomDate()
                                 } else {

@@ -424,9 +424,6 @@ struct DerivativeDetailSheet: View {
                 opaqueBackground: true,
                 action: {
                     if let urlString = derivativeDetail.trade_url, let url = URL(string: urlString) {
-                        AnalyticsManager.shared.log(
-                            WebViewOpened(fromScreen: .derivativeDetail, url: urlString)
-                        )
                         UIApplication.shared.open(url)
                     }
                 }

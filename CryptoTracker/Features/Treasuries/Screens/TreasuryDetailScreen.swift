@@ -128,7 +128,6 @@ struct TreasuryDetailScreen: View {
                             )
 
                             ChartTimeframeButtonsView(
-                                fromScreen: .treasuryDetail,
                                 chartButtons: ChartButton.treasuryDetailButtons(),
                                 selectedNumber: viewModel.selectedTimeFrame.rawValue,
                                 reader: reader,
@@ -175,9 +174,6 @@ struct TreasuryDetailScreen: View {
                         if !accessibilityVoiceOverEnabled {
                             ScrollUpButton(
                                 action: {
-                                    AnalyticsManager.shared.log(
-                                        ScrollToTopPressed(fromScreen: .treasuryDetail)
-                                    )
                                     scrollToTop.toggle()
                                 },
                                 isVisible: showScrollToTopButton

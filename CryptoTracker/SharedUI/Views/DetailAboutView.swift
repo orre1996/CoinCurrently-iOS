@@ -26,7 +26,6 @@ struct DetailAboutView: View {
     let sections: [DetailAboutSection]
     let isLoading: Bool
     let emptyStateMessage: String
-    let fromScreen: ScreenLabel
     @Binding var webUrl: String?
     var headerContent: AnyView?
 
@@ -34,14 +33,12 @@ struct DetailAboutView: View {
         sections: [DetailAboutSection],
         isLoading: Bool,
         emptyStateMessage: String,
-        fromScreen: ScreenLabel,
         webUrl: Binding<String?>,
         headerContent: AnyView? = nil
     ) {
         self.sections = sections
         self.isLoading = isLoading
         self.emptyStateMessage = emptyStateMessage
-        self.fromScreen = fromScreen
         self._webUrl = webUrl
         self.headerContent = headerContent
     }
@@ -67,7 +64,6 @@ struct DetailAboutView: View {
                     title: $0.title,
                     contents: $0.contents,
                     icons: $0.icons,
-                    fromScreen: fromScreen,
                     infoUrl: $webUrl
                 )
                 .accessibilityElement(children: .contain)
@@ -96,7 +92,6 @@ struct DetailAboutView: View {
                 contents: ["0000000000", "0000000000", "0000000000"],
                 icons: [],
                 downloading: true,
-                fromScreen: fromScreen,
                 infoUrl: $webUrl
             )
         }

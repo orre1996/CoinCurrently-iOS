@@ -36,11 +36,6 @@ final class NavigationViewModel {
             if oldValue == selectedTab {
                 doubleTappedTab()
             } else {
-                if let oldTab = oldValue.tabToScreenLabel, let newTab = selectedTab.tabToScreenLabel {
-                    AnalyticsManager.shared.log(
-                        TabSwitched(fromTab: oldTab, toTab: newTab)
-                    )
-                }
                 SettingsManager.shared.set(data: selectedTab, key: AppSettingKey.latestTab)
             }
             
@@ -84,12 +79,10 @@ final class NavigationViewModel {
     }
     
     func portfolioUrlOpened() {
-        AnalyticsManager.shared.log(DeeplinkNavigate(toScreen: .portfolio))
         navigateToTab(1)
     }
     
     func fearGreedUrlOpened() {
-        AnalyticsManager.shared.log(DeeplinkNavigate(toScreen: .fearGreed))
         Task { @MainActor in
             self.resetAllData()
             self.navPath = [.MainFlow, .FearGreed]
@@ -97,7 +90,6 @@ final class NavigationViewModel {
     }
     
     func goToPriceAlerts(delay: Double = 0) {
-        AnalyticsManager.shared.log(DeeplinkNavigate(toScreen: .priceAlerts))
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(delay))
             self.resetAllData()
@@ -134,41 +126,29 @@ final class NavigationViewModel {
         
         switch DeeplinkHandler.getLink(url: url) {
         case .home:
-            AnalyticsManager.shared.log(DeeplinkNavigate(toScreen: .home))
             navigateToTab(0)
         case .portfolio:
             portfolioUrlOpened()
         case .marketTab:
-            AnalyticsManager.shared.log(DeeplinkNavigate(toScreen: .market))
             navigateToTab(2)
         case .settings:
-            AnalyticsManager.shared.log(DeeplinkNavigate(toScreen: .settings))
             navigateToTab(3)
         case .fearGreed:
             fearGreedUrlOpened()
         case .priceAlerts:
             goToPriceAlerts()
         case .globalMarket:
-            AnalyticsManager.shared.log(DeeplinkNavigate(toScreen: .globalMarket))
             deepLink(to: .GlobalMarket)
         case .gasFees:
-            AnalyticsManager.shared.log(DeeplinkNavigate(toScreen: .gasFees))
             deepLink(to: .GasFees)
         case .market(let url):
 #if IS_APP
             UIApplication.shared.open(url)
 #endif
         case .feedback:
-            AnalyticsManager.shared.log(DeeplinkNavigate(toScreen: .feedback))
             deepLink(to: .Feedback)
         case .cryptoDetail(let id, let symbol):
             let model = CurrencyDataModel(id: id, symbol: symbol)
-            AnalyticsManager.shared.log(
-                DeeplinkNavigate(
-                    toScreen: .cryptoDetail,
-                    coinName: model.name ?? model.symbol ?? symbol
-                )
-            )
             deepLink(to: .CryptoDetail(currencyDataModel: model))
         case .web(let url):
             if !navPath.contains(.MainFlow) {

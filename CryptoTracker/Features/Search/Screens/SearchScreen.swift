@@ -28,7 +28,6 @@ struct SearchScreen: View {
     @State private var filteredList: [Toplist]?
     
     let screenCase: SearchScreenCase
-    let fromScreen: ScreenLabel
     
     var isSheet: Bool = true
     let highlightId: String?
@@ -232,17 +231,6 @@ struct SearchScreen: View {
                 }
             },
             onCommit: {
-                let trimmedQuery = searchInput.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !trimmedQuery.isEmpty {
-                    switch screenCase {
-                    case .search, .transaction:
-                        AnalyticsManager.shared.log(
-                            SearchPerformed(fromScreen: fromScreen, query: trimmedQuery)
-                        )
-                    case .fixedList:
-                        break
-                    }
-                }
                 Task {
                     if case .search = screenCase {
                         await viewModel.getSearchResult(query: searchInput)
@@ -359,9 +347,6 @@ struct SearchScreen: View {
         if isSheet {
             close(id, symbol, coin.name)
         } else if let transactionType, transactionType == .swap {
-            AnalyticsManager.shared.log(
-                Navigate(fromScreen: fromScreen, toScreen: .newSwapTransaction, coinName: coin.name ?? "")
-            )
             navigationViewModel.navPath.append(
                 NavigationScreens.PortfolioSwapTransaction(
                     transactionType: transactionType,
@@ -370,9 +355,6 @@ struct SearchScreen: View {
                 )
             )
         } else if let transactionType {
-            AnalyticsManager.shared.log(
-                Navigate(fromScreen: fromScreen, toScreen: .newPortfolioTransaction, coinName: coin.name ?? "")
-            )
             navigationViewModel.navPath.append(
                 NavigationScreens.AddPortfolioTransaction(
                     transactionType: transactionType,
@@ -428,8 +410,6 @@ struct SearchScreen: View {
                     onClick: {
                         presentationMode.wrappedValue.dismiss()
 
-                        logNavigateFromSearch(for: searchCase, itemName: coin.name)
-
                         switch searchCase {
                         case .onlyCoins, .coins:
                             navigationViewModel.navPath.append(
@@ -478,8 +458,6 @@ struct SearchScreen: View {
                     totalCount: trendingList.count,
                     onClick: {
                         presentationMode.wrappedValue.dismiss()
-
-                        logNavigateFromSearch(for: searchCase, itemName: coin.name)
 
                         switch searchCase {
                         case .onlyCoins, .coins:
@@ -552,17 +530,6 @@ struct SearchScreen: View {
                         screenCase: searchCase
                     )
 
-                    let trimmedQuery = viewModel.lastQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-                    AnalyticsManager.shared.log(
-                        SearchHistoryItemAdded(
-                            fromScreen: fromScreen,
-                            itemName: coin.name,
-                            query: trimmedQuery.isEmpty ? nil : trimmedQuery
-                        )
-                    )
-
-                    logNavigateFromSearch(for: searchCase, itemName: coin.name)
-
                     switch searchCase {
                     case .onlyCoins, .coins:
                         navigationViewModel.navPath.append(
@@ -590,27 +557,6 @@ struct SearchScreen: View {
                         )
                     }
                 }
-            )
-        }
-    }
-
-    private func logNavigateFromSearch(for searchCase: SearchCase, itemName: String?) {
-        switch searchCase {
-        case .onlyCoins, .coins:
-            AnalyticsManager.shared.log(
-                Navigate(fromScreen: fromScreen, toScreen: .cryptoDetail, coinName: itemName ?? "")
-            )
-        case .nfts:
-            AnalyticsManager.shared.log(
-                Navigate(fromScreen: fromScreen, toScreen: .nftDetail, nftName: itemName ?? "")
-            )
-        case .categories:
-            AnalyticsManager.shared.log(
-                Navigate(fromScreen: fromScreen, toScreen: .categoryDetail, sectorName: itemName ?? "")
-            )
-        case .exchanges:
-            AnalyticsManager.shared.log(
-                Navigate(fromScreen: fromScreen, toScreen: .exchangeDetail, exchangeName: itemName ?? "")
             )
         }
     }

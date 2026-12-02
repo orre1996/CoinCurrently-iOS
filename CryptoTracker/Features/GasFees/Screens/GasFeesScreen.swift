@@ -185,9 +185,6 @@ struct GasFeesScreen: View {
         
         ToolbarItem(placement: .topBarTrailing) {
             Button(action: {
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .gasFees, sheet: .gasFeesHelp)
-                )
                 showInfoSheet = true
             }, label: {
                 Image.info
@@ -333,9 +330,6 @@ struct GasFeesScreen: View {
                 Spacer(minLength: 16)
                 
                 Button(action: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .gasFees, sheet: .gasFeesCost)
-                    )
                     showCostInfoSheet = true
                 }, label: {
                     Image.info

@@ -12,7 +12,6 @@ struct NFTDetailOverviewView: View {
     let currentCurrency: CurrencyDataModel?
     let prices: [Double]?
     let timeChart: TimeCharts
-    let fromScreen: ScreenLabel
     
     let chartCurrency: CurrencyModel
     let isFiatSelected: Bool
@@ -38,7 +37,6 @@ struct NFTDetailOverviewView: View {
     
             NFTConverterView(
                 currentCurrency: currentCurrency,
-                fromScreen: fromScreen,
                 isSelectingCurrency: $isSelectingCurrency,
                 selectedCurrency: $selectedCurrency
             )

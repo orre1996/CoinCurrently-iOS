@@ -49,12 +49,6 @@ struct MarketScreen: View {
         .onReceive(NotificationCenter.default.publisher(for: .reloadViews, object: nil)) { notification in
             viewID = UUID()
         }
-        .onChange(of: currentPage) { _, newPage in
-            guard let page = newPage, categories.indices.contains(page) else { return }
-            AnalyticsManager.shared.log(
-                TabChanged(fromScreen: .market, selectedTabName: categories[page])
-            )
-        }
         .id(colorBlindnessFilterEnabled)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .environment(\.locale, appLanguage.resolve().locale)
@@ -73,13 +67,6 @@ struct MarketScreen: View {
                     ToplistView(
                         currentPage: $currentPage,
                         handleCurrencyClick: { coin in
-                            AnalyticsManager.shared.log(
-                                Navigate(
-                                    fromScreen: .toplist,
-                                    toScreen: .cryptoDetail,
-                                    coinName: coin.name ?? ""
-                                )
-                            )
                             
                             navigationViewModel.navPath.append(
                                 NavigationScreens.CryptoDetail(
@@ -95,13 +82,6 @@ struct MarketScreen: View {
                     NFTListView(
                         currentPage: currentPage,
                         nftSelected: { nft in
-                            AnalyticsManager.shared.log(
-                                Navigate(
-                                    fromScreen: .nfts,
-                                    toScreen: .nftDetail,
-                                    nftName: nft.name ?? ""
-                                )
-                            )
 
                             navigationViewModel.navPath.append(
                                 NavigationScreens.NFTDetail(
@@ -125,14 +105,6 @@ struct MarketScreen: View {
                                     return
                                 }
 
-                                AnalyticsManager.shared.log(
-                                    Navigate(
-                                        fromScreen: .treasuries,
-                                        toScreen: .treasuryDetail,
-                                        treasuryName: treasury.holder.name ?? ""
-                                    )
-                                )
-
                                 navigationViewModel.navPath.append(
                                     NavigationScreens.TreasuryDetail(
                                         treasuryId: treasuryId,
@@ -153,13 +125,6 @@ struct MarketScreen: View {
                     CategoriesListView(
                         currentPage: currentPage,
                         categorySelected: { category in
-                            AnalyticsManager.shared.log(
-                                Navigate(
-                                    fromScreen: .sectors,
-                                    toScreen: .categoryDetail,
-                                    sectorName: category.name ?? ""
-                                )
-                            )
 
                             navigationViewModel.navPath.append(
                                 NavigationScreens.CategoryDetail(
@@ -175,13 +140,6 @@ struct MarketScreen: View {
                     ExchangesView(
                         currentPage: currentPage,
                         exchangeClicked: { exchange in
-                            AnalyticsManager.shared.log(
-                                Navigate(
-                                    fromScreen: .exchanges,
-                                    toScreen: .exchangeDetail,
-                                    exchangeName: exchange.name ?? ""
-                                )
-                            )
 
                             navigationViewModel.navPath.append(
                                 NavigationScreens.ExchangeDetail(
@@ -197,13 +155,6 @@ struct MarketScreen: View {
                     DerivativesListView(
                         currentPage: currentPage,
                         derivativeSelected: { derivative in
-                            AnalyticsManager.shared.log(
-                                Navigate(
-                                    fromScreen: .derivatives,
-                                    toScreen: .derivativeDetail,
-                                    derivativeName: derivative.name ?? ""
-                                )
-                            )
 
                             navigationViewModel.navPath.append(
                                 NavigationScreens.DerivativeDetail(

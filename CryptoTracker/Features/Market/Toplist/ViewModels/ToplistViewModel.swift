@@ -38,7 +38,6 @@ final class ToplistViewModelImp: ToplistViewModel, ObservableObject {
     private let winnersLosersRepository: WinnersLosersRepository
     private let cryptoDetailRepository: CryptoDetailRepository
     private let storageManager: CachedStorageManager
-    private let analyticsManager: AnalyticsManager
     
     init(
         category: CryptoCategory? = nil,
@@ -46,8 +45,7 @@ final class ToplistViewModelImp: ToplistViewModel, ObservableObject {
         trendingRepository: TrendingRepository = TrendingRepositoryImp.shared,
         winnersLosersRepository: WinnersLosersRepository = WinnersLosersRepositoryImp.shared,
         cryptoDetailRepository: CryptoDetailRepository = CryptoDetailRepositoryImp.shared,
-        storageManager: CachedStorageManager = CachedStorageManagerImp.shared,
-        analyticsManager: AnalyticsManager = AnalyticsManager.shared
+        storageManager: CachedStorageManager = CachedStorageManagerImp.shared
     ) {
         self.category = category
         self.toplistRepository = toplistRepository
@@ -55,7 +53,6 @@ final class ToplistViewModelImp: ToplistViewModel, ObservableObject {
         self.winnersLosersRepository = winnersLosersRepository
         self.cryptoDetailRepository = cryptoDetailRepository
         self.storageManager = storageManager
-        self.analyticsManager = analyticsManager
         
         self.selectedSortOption = .mktCapDesc
         self.selectedPriceChangeOption = .sevenDays
@@ -125,14 +122,6 @@ final class ToplistViewModelImp: ToplistViewModel, ObservableObject {
 
     func favouriteButtonPressed(toplistItem: Toplist?) async {
         guard let toplistItem = toplistItem else { return }
-
-        let fromScreen: ScreenLabel = category != nil ? .categoryDetail : .market
-        
-        if favoritesList.contains(where: { $0.id == toplistItem.id }) {
-            analyticsManager.log(FavoriteRemoved(coinName: toplistItem.name ?? "", fromScreen: fromScreen))
-        } else {
-            analyticsManager.log(FavoriteAdded(coinName: toplistItem.name ?? "", fromScreen: fromScreen))
-        }
 
         favoritesList = await toplistRepository.favouriteButtonPressed(toplist: toplistItem)
     }

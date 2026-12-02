@@ -68,7 +68,6 @@ struct ImportWalletTransactionScreen: View {
                 screenCase: .fixedList(
                     list: (viewModel.chainCoins ?? []) + [Toplist(id: "token", symbol: "token", name: Localization.string("Ethereum Tokens"), image: ethereumImage)]
                 ),
-                fromScreen: .newImportTransaction,
                 highlightId: viewModel.selectedChain.id,
                 hideId: nil,
                 close: { _, symbol, _ in
@@ -77,9 +76,6 @@ struct ImportWalletTransactionScreen: View {
                         return
                     }
 
-                    AnalyticsManager.shared.log(
-                        CurrencySelected(fromScreen: .newImportTransaction, currency: symbol.uppercased())
-                    )
                     viewModel.selectedChain = Chain(rawValue: symbol.lowercased()) ?? .btc
                 }
             )
@@ -147,9 +143,6 @@ struct ImportWalletTransactionScreen: View {
                     )
                     .overlay(Color.black.opacity(0.00001))
                     .onTapGesture {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .newImportTransaction, sheet: .coinSearch)
-                        )
                         isSelectCoinShowing = true
                     }
                 },

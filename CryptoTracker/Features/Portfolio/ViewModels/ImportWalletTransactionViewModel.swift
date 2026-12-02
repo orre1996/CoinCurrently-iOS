@@ -84,13 +84,6 @@ final class ImportWalletTransactionViewModelImp: ImportWalletTransactionViewMode
             return false
         }
 
-        AnalyticsManager.shared.log(
-            TransactionAdded(
-                fromScreen: .newImportTransaction,
-                coinName: coinData.name ?? ""
-            )
-        )
-
         NotificationCenter.default.post(
             Notification(
                 name: .newTransaction,

@@ -71,9 +71,6 @@ struct ResetAppSheet: View {
                             deleteInProgress = true
                             
                             await FirebaseManagerImp.shared.removeUser()
-                            AnalyticsManager.shared.log(
-                                ResetApp(fromScreen: .settings)
-                            )
                             exit(0)
                         }
                     }

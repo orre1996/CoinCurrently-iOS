@@ -15,7 +15,6 @@ struct SelectTypesSheet: View {
 
     @ScaledMetric private var scale: CGFloat = 1
 
-    let fromScreen: ScreenLabel
     @Binding var transactionTypes: [PortfolioTransactionType]
     
     @State private var contentHeight: CGFloat = 0
@@ -143,11 +142,6 @@ struct SelectTypesSheet: View {
                 fullWidth: true,
                 opaqueBackground: true,
                 action: {
-                    if !transactionTypes.isEmpty {
-                        AnalyticsManager.shared.log(
-                            TransactionTypeFilterCleared(fromScreen: fromScreen)
-                        )
-                    }
                     transactionTypes.removeAll()
                 }
             )
@@ -175,22 +169,9 @@ struct SelectTypesSheet: View {
     private func toggleType(_ type: PortfolioTransactionType) {
         if transactionTypes.contains(type) {
             transactionTypes.removeAll(where: { $0 == type })
-            AnalyticsManager.shared.log(
-                TransactionTypeFilterRemoved(
-                    fromScreen: fromScreen,
-                    transactionType: type.rawValue
-                )
-            )
         } else {
             transactionTypes.append(type)
-            AnalyticsManager.shared.log(
-                TransactionTypeFilterAdded(
-                    fromScreen: fromScreen,
-                    transactionType: type.rawValue
-                )
-            )
         }
     }
 }
-
 

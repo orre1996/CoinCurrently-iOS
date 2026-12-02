@@ -33,19 +33,16 @@ struct DateRangePickerSheet: View {
     @State private var headerHeight: CGFloat = 0
     @State private var buttonsHeight: CGFloat = 0
     
-    let fromScreen: ScreenLabel
     let dateComponents: DatePickerComponents
     
     let applyDate: (Date) -> Void
     
     init(
-        fromScreen: ScreenLabel,
         dateComponents: DatePickerComponents,
         initialDate: Date = Date(),
         dateRange: ClosedRange<Date>? = nil,
         applyDate: @escaping (Date) -> Void
     ) {
-        self.fromScreen = fromScreen
         self.dateComponents = dateComponents
         self.applyDate = applyDate
         
@@ -138,12 +135,6 @@ struct DateRangePickerSheet: View {
                 fullWidth: true,
                 opaqueBackground: true,
                 action: {
-                    AnalyticsManager.shared.log(
-                        DatePickerValueConfirmed(
-                            fromScreen: fromScreen,
-                            pickerKind: dateComponents == .date ? "date" : "time"
-                        )
-                    )
                     applyDate(selectedDate)
                     presentationMode.wrappedValue.dismiss()
                 }

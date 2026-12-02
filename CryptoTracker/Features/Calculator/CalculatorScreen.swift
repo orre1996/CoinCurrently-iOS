@@ -82,9 +82,6 @@ struct CalculatorScreen: View {
             CurrencyOptionsSheet(
                 selectedSortOption: selectedCurrency,
                 newOptionSelected: {
-                    AnalyticsManager.shared.log(
-                        CurrencySelected(fromScreen: .converter, currency: $0.currency)
-                    )
                     selectedCurrency = $0
                     viewModel.selectedCurrency = $0
                     updateRows()
@@ -104,9 +101,6 @@ struct CalculatorScreen: View {
                 CurrencyButton(
                     currency: selectedCurrency,
                     selectNewCurrency: {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .converter, sheet: .currencySelector)
-                        )
                         isSelectingCurrency = true
                     }
                 )

@@ -187,9 +187,6 @@ struct FeedbackScreen: View {
                         type: .success
                     )
                     
-                    AnalyticsManager.shared.log(
-                        FeedbackSent(fromScreen: .settings, rating:  rating)
-                    )
                     
                     if rating >= 4 {
                         NotificationCenter.default.post(Notification(name: .showRatingView, object: nil, userInfo: ["force" : true]))

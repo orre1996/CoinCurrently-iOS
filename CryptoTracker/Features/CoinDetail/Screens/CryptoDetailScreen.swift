@@ -92,9 +92,6 @@ struct CryptoDetailScreen: View {
                                 changeCoinAccessibilityHint: "Double tap to change the coin",
                                 isWebSocketEnabled: viewModel.isWebSocketEnabled,
                                 changeCoin: {
-                                    AnalyticsManager.shared.log(
-                                        SheetOpened(fromScreen: .cryptoDetail, sheet: .coinSearch)
-                                    )
                                     isSelectingMainCoin = true
                                     showCompareCoinSelector = true
                                 }
@@ -102,17 +99,12 @@ struct CryptoDetailScreen: View {
                             .padding(.horizontal, 16)
                             
                             ChartTypeButtonsView(
-                                fromScreen: .cryptoDetail,
                                 selectedGraphType: viewModel.currentChartType,
                                 isCandleChartEnabled: viewModel.isCandleChartEnabled,
                                 imageCase: .fixed(viewModel.candleChartEnabled ? .lineChart : .candlestick),
                                 chartTypeAction: { type in
                                     viewModel.setChartType(type: type)
                                 }, toggleCandleChart: {
-                                    let isCandleAfterToggle = !viewModel.candleChartEnabled
-                                    AnalyticsManager.shared.log(
-                                        ChartCandleModeChanged(fromScreen: .cryptoDetail, isCandleChart: isCandleAfterToggle)
-                                    )
                                     await viewModel.toggleChart()
                                 }
                             )
@@ -191,7 +183,6 @@ struct CryptoDetailScreen: View {
                             )
                             
                             ChartTimeframeButtonsView(
-                                fromScreen: .cryptoDetail,
                                 chartButtons: ChartButton.getButtons(from: .anHour, to: .max),
                                 selectedNumber: viewModel.selectedTimeFrame.rawValue,
                                 reader: reader,
@@ -213,7 +204,6 @@ struct CryptoDetailScreen: View {
                                         prices: viewModel.isCandleChartEnabled ? viewModel.candlePrices : viewModel.onlyPrices,
                                         totalMarketCap: viewModel.globalMarketData?.data?.total_market_cap?.getConvertedCurrency(),
                                         alerts: alertsViewModel.alerts,
-                                        fromScreen: .cryptoDetail,
                                         isSelectingCurrency: $isSelectingCurrency,
                                         selectedCurrency: $selectedCurrency,
                                         showCommunitySentimentHelp: $showCommunitySentimentHelp,
@@ -229,9 +219,6 @@ struct CryptoDetailScreen: View {
                                                     type: .success
                                                 )
                                                 await alertsViewModel.deleteAlert(alert: alert)
-                                                AnalyticsManager.shared.log(
-                                                    PriceAlertDeleted(fromScreen: .cryptoDetail, coinName: viewModel.cryptoInfo?.name ?? "")
-                                                )
                                             }
                                         }
                                     )
@@ -249,14 +236,8 @@ struct CryptoDetailScreen: View {
                                         showAddTransactionSheet: $showAddTransactionSheet,
                                         showTransactionDetails: { event in
                                             if let transaction = event as? PortfolioTransaction {
-                                                AnalyticsManager.shared.log(
-                                                    SheetOpened(fromScreen: .cryptoDetail, sheet: .portfolioTransactionDetails)
-                                                )
                                                 selectedEvent = PortfolioEventWrapper.transaction(transaction)
                                             } else if let swap = event as? PortfolioSwapTransaction {
-                                                AnalyticsManager.shared.log(
-                                                    SheetOpened(fromScreen: .cryptoDetail, sheet: .portfolioTransactionDetails)
-                                                )
                                                 selectedEvent = PortfolioEventWrapper.swap(swap)
                                             } else if event is AddressImport {
                                                 guard
@@ -266,13 +247,6 @@ struct CryptoDetailScreen: View {
                                                     return
                                                 }
 
-                                                AnalyticsManager.shared.log(
-                                                    Navigate(
-                                                        fromScreen: .cryptoDetail,
-                                                        toScreen: .walletDetails,
-                                                        coinName: coin.name ?? ""
-                                                    )
-                                                )
                                                 navigationViewModel.navPath.append(
                                                     NavigationScreens.WalletDetails(
                                                         wallet: wallet,
@@ -288,7 +262,6 @@ struct CryptoDetailScreen: View {
                                         items: viewModel.exchangeMarketItems,
                                         headerLabel: "Exchange",
                                         showVolumeOverride: true,
-                                        fromScreen: .cryptoDetail,
                                         selectedSortOption: viewModel.selectedSortOption,
                                         errorMessage: listSubject,
                                         isSortShowing: $isSortShowing
@@ -319,12 +292,6 @@ struct CryptoDetailScreen: View {
                         if !accessibilityVoiceOverEnabled {
                             ScrollUpButton(
                                 action: {
-                                    AnalyticsManager.shared.log(
-                                        ScrollToTopPressed(
-                                            fromScreen: .cryptoDetail,
-                                            selectedTabName: currentPage.cryptoDetailPageTabName
-                                        )
-                                    )
                                     scrollToTop.toggle()
                                 },
                                 isVisible: showScrollToTopButton && currentPage == 3
@@ -373,9 +340,6 @@ struct CryptoDetailScreen: View {
                         buttonTitle: Localization.string("View Details"),
                         snackBarType: .success,
                         buttonCallback: {
-                            AnalyticsManager.shared.log(
-                                SheetOpened(fromScreen: .cryptoDetail, sheet: .portfolioTransactionDetails)
-                            )
                             selectedEvent = PortfolioEventWrapper.transaction(transaction)
                         }
                     )
@@ -385,9 +349,6 @@ struct CryptoDetailScreen: View {
                         buttonTitle: Localization.string("View Details"),
                         snackBarType: .success,
                         buttonCallback: {
-                            AnalyticsManager.shared.log(
-                                SheetOpened(fromScreen: .cryptoDetail, sheet: .portfolioTransactionDetails)
-                            )
                             selectedEvent = PortfolioEventWrapper.swap(swap)
                         }
                     )
@@ -405,13 +366,6 @@ struct CryptoDetailScreen: View {
                         buttonTitle: Localization.string("View Details"),
                         snackBarType: .success,
                         buttonCallback: {
-                            AnalyticsManager.shared.log(
-                                Navigate(
-                                    fromScreen: .cryptoDetail,
-                                    toScreen: .walletDetails,
-                                    coinName: coin.name ?? ""
-                                )
-                            )
                             navigationViewModel.navPath.append(
                                 NavigationScreens.WalletDetails(
                                     wallet: wallet,
@@ -484,15 +438,9 @@ struct CryptoDetailScreen: View {
                 await viewModel.stopLivePriceUpdates()
             }
         }
-        .onChange(of: currentPage) { _, page in
-            AnalyticsManager.shared.log(
-                TabChanged(fromScreen: .cryptoDetail, selectedTabName: page.cryptoDetailPageTabName)
-            )
-        }
         .sheet(isPresented: $showCompareCoinSelector) {
             SearchScreen(
                 screenCase: .search(list: .onlyCoins),
-                fromScreen: .cryptoDetail,
                 highlightId: viewModel.cryptoInfo?.id,
                 hideId: nil,
                 close: { id, _, name in
@@ -504,13 +452,6 @@ struct CryptoDetailScreen: View {
                     
                     if isSelectingMainCoin {
                         Task {
-                            AnalyticsManager.shared.log(
-                                ChangeCompareCoin(
-                                    fromScreen: .cryptoDetail,
-                                    selection: .main,
-                                    coinName: name ?? ""
-                                )
-                            )
                             portfolioViewModel.reset()
                             await viewModel.newMainCoin(id: id)
                             await withTaskGroup(of: Void.self) { group in
@@ -519,9 +460,6 @@ struct CryptoDetailScreen: View {
                             }
                         }
                     } else {
-                        AnalyticsManager.shared.log(
-                            Navigate(fromScreen: .cryptoDetail, toScreen: .compareCoins, coinName: name)
-                        )
                         navigationViewModel.navPath.append(
                             NavigationScreens.CompareCoins(
                                 cryptoInfo: viewModel.cryptoInfo,
@@ -538,9 +476,6 @@ struct CryptoDetailScreen: View {
                 options: SortOption.cryptoDetailOptions,
                 selectedSortOption: viewModel.selectedSortOption,
                 newOptionSelected: { option in
-                    AnalyticsManager.shared.log(
-                        SortOptionSelected(fromScreen: .cryptoDetail, option: option)
-                    )
                     Task {
                         await viewModel.setNewSortOption(newSortOption: option)
                     }
@@ -551,9 +486,6 @@ struct CryptoDetailScreen: View {
             CurrencyOptionsSheet(
                 selectedSortOption: selectedCurrency,
                 newOptionSelected: {
-                    AnalyticsManager.shared.log(
-                        CurrencySelected(fromScreen: .cryptoDetail, currency: $0.currency)
-                    )
                     selectedCurrency = $0
                 }
             )
@@ -575,7 +507,6 @@ struct CryptoDetailScreen: View {
                 },
                 addNewAlert: { alert in
                     isAddingAlert = true
-                    let inputType: PriceAlertInputType = isAlertByPriceSelected ? .price : .percent
                     
                     Task {
                         switch await alertsViewModel.addPriceAlert(alertCoin: alert) {
@@ -585,14 +516,6 @@ struct CryptoDetailScreen: View {
                                 type: .success
                             )
 
-                            AnalyticsManager.shared.log(
-                                PriceAlertAdded(
-                                    fromScreen: .cryptoDetail,
-                                    coinName: viewModel.cryptoInfo?.name ?? "",
-                                    isRecurring: alert.resetThreshold != nil,
-                                    inputType: inputType
-                                )
-                            )
                             showAddAlert = false
                         case .fcmTokenUnavailable:
                             showSnackBar(
@@ -618,9 +541,6 @@ struct CryptoDetailScreen: View {
             CurrencyOptionsSheet(
                 selectedSortOption: selectedAlertCurrencyModel,
                 newOptionSelected: {
-                    AnalyticsManager.shared.log(
-                        CurrencySelected(fromScreen: .cryptoDetail, currency: $0.currency)
-                    )
                     selectedAlertCurrencyModel = $0
                 }
             )
@@ -632,9 +552,6 @@ struct CryptoDetailScreen: View {
             SelectTransactionTypeSheet(
                 transactionSelected: { type in
                     if type == .swap {
-                        AnalyticsManager.shared.log(
-                            Navigate(fromScreen: .cryptoDetail, toScreen: .newSwapTransaction, coinName: viewModel.cryptoInfo?.name)
-                        )
                         navigationViewModel.navPath.append(
                             NavigationScreens.PortfolioSwapTransaction(
                                 transactionType: type,
@@ -643,9 +560,6 @@ struct CryptoDetailScreen: View {
                             )
                         )
                     } else {
-                        AnalyticsManager.shared.log(
-                            Navigate(fromScreen: .cryptoDetail, toScreen: .newPortfolioTransaction, coinName: viewModel.cryptoInfo?.name)
-                        )
                         navigationViewModel.navPath.append(
                             NavigationScreens.AddPortfolioTransaction(
                                 transactionType: type,
@@ -667,13 +581,6 @@ struct CryptoDetailScreen: View {
                     transaction: transaction,
                     hideData: portfolioViewModel.hidePortfolioData,
                     editTransaction: {
-                        AnalyticsManager.shared.log(
-                            Navigate(
-                                fromScreen: .cryptoDetail,
-                                toScreen: .newPortfolioTransaction,
-                                coinName: coin?.name ?? ""
-                            )
-                        )
                         navigationViewModel.navPath.append(
                             NavigationScreens.AddPortfolioTransaction(
                                 transactionType: $0.transactionType,
@@ -683,13 +590,6 @@ struct CryptoDetailScreen: View {
                         )
                     },
                     deleteTransaction: { transaction in
-                        AnalyticsManager.shared.log(
-                            PortfolioTransactionDeleted(
-                                fromScreen: .cryptoDetail,
-                                coinName: coin?.name ?? "",
-                                kind: .transaction
-                            )
-                        )
                         Task {
                             await portfolioViewModel.deleteTransaction(transaction)
                         }
@@ -705,13 +605,6 @@ struct CryptoDetailScreen: View {
                     portfolio: portfolioViewModel.portfolio,
                     hideData: portfolioViewModel.hidePortfolioData,
                     editTransaction: {
-                        AnalyticsManager.shared.log(
-                            Navigate(
-                                fromScreen: .cryptoDetail,
-                                toScreen: .newSwapTransaction,
-                                coinName: coin?.name ?? ""
-                            )
-                        )
                         navigationViewModel.navPath.append(
                             NavigationScreens.PortfolioSwapTransaction(
                                 transactionType: .swap,
@@ -724,13 +617,6 @@ struct CryptoDetailScreen: View {
                         )
                     },
                     deleteTransaction: { transaction in
-                        AnalyticsManager.shared.log(
-                            PortfolioTransactionDeleted(
-                                fromScreen: .cryptoDetail,
-                                coinName: coin?.name ?? "",
-                                kind: .swap
-                            )
-                        )
                         Task {
                             await portfolioViewModel.deleteTransaction(transaction)
                         }
@@ -765,9 +651,6 @@ struct CryptoDetailScreen: View {
     private var toolbarMenuButton: some View {
         Menu {
             Button(action: {
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .cryptoDetail, sheet: .coinSearch)
-                )
                 isSelectingMainCoin = false
                 showCompareCoinSelector = true
             }, label: {
@@ -932,14 +815,8 @@ struct CryptoDetailScreen: View {
         let success = await alertsViewModel.checkIfUserEnabledPush()
         
         if !success {
-            AnalyticsManager.shared.log(
-                Navigate(fromScreen: .cryptoDetail, toScreen: .priceAlerts, coinName: viewModel.cryptoInfo?.name)
-            )
             navigationViewModel.deepLink(to: .PriceAlerts)
         } else {
-            AnalyticsManager.shared.log(
-                SheetOpened(fromScreen: .cryptoDetail, sheet: .newPriceAlert)
-            )
             isAlertByPriceSelected = true
             priceInput = 0.0
             percentInput = 10.0

@@ -220,6 +220,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         let state = UIApplication.shared.applicationState
         guard state == .active || state == .inactive else { return }
         UNUserNotificationCenter.current().setBadgeCount(0, withCompletionHandler: nil)
+        AnalyticsManager.shared.trackDailyActiveUserIfNeeded()
         
         NotificationCenter.default.post(name: Notification.Name.backFromBackground, object: nil, userInfo: [:])
     }

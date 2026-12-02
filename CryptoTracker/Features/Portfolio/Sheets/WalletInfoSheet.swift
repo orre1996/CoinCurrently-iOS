@@ -180,9 +180,6 @@ struct WalletInfoSheet: View {
             )
 
             Button(action: {
-                AnalyticsManager.shared.log(
-                    WalletAddressCopied(fromScreen: .walletDetails)
-                )
                 UIPasteboard.general.string = wallet.address
                 showSnackbar.toggle()
             }, label: {

@@ -46,7 +46,6 @@ struct CryptoDetailViewModelTests {
             toplistRepository: MockVMToplistRepository(),
             globalMarketRepository: MockVMGlobalMarketRepository(),
             storageManager: emptyStorageManager(),
-            analyticsManager: AnalyticsManager.shared,
             settingsManager: SettingsManager.shared
         )
     }

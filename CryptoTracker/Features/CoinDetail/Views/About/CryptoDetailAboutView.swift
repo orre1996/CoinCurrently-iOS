@@ -78,7 +78,6 @@ struct CryptoDetailAboutView: View {
             sections: sections,
             isLoading: isLoading,
             emptyStateMessage: "When information about this coin appears, it'll show up here.",
-            fromScreen: .cryptoDetail,
             webUrl: $webUrl
         )
     }

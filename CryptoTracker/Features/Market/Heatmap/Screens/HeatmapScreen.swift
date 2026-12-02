@@ -269,11 +269,6 @@ struct HeatmapScreen: View {
         
         let nextIndex = (currentIndex + 1) % heatmapTimeframeCycle.count
         let nextTimeframe = heatmapTimeframeCycle[nextIndex]
-        
-        AnalyticsManager.shared.log(
-            PriceChangeOptionSelected(fromScreen: .heatmap, option: nextTimeframe)
-        )
-        
         selectedTimeframe = nextTimeframe
     }
     
@@ -295,13 +290,6 @@ struct HeatmapScreen: View {
                     selectedTimeframe: selectedTimeframe,
                     weighting: weighting,
                     coinSelected: { coin in
-                        AnalyticsManager.shared.log(
-                            Navigate(
-                                fromScreen: .heatmap,
-                                toScreen: .cryptoDetail,
-                                coinName: coin.name ?? ""
-                            )
-                        )
                         
                         navigationViewModel.navPath.append(
                             NavigationScreens.CryptoDetail(

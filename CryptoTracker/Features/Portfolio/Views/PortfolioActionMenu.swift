@@ -43,9 +43,6 @@ struct PortfolioActionMenu: View {
                     PrimaryButton(
                         text: Localization.string("Add Transaction"),
                         action: {
-                            AnalyticsManager.shared.log(
-                                SheetOpened(fromScreen: .portfolio, sheet: .portfolioAddTransactionType)
-                            )
                             isTransactionTypeSheetShowing = true
                             isActionMenuExpanded = false
                         }
@@ -61,9 +58,6 @@ struct PortfolioActionMenu: View {
                         text: Localization.string("Import Wallet"),
                         action: {
                             isActionMenuExpanded = false
-                            AnalyticsManager.shared.log(
-                                Navigate(fromScreen: .portfolio, toScreen: .newImportTransaction)
-                            )
                             navigationViewModel.navPath.append(
                                 NavigationScreens.ImportWalletTransaction
                             )
@@ -81,9 +75,6 @@ struct PortfolioActionMenu: View {
 
                             guard (viewModel.portfolio?.allTransactionsCount ?? 0) > 0 else { return }
 
-                            AnalyticsManager.shared.log(
-                                SheetOpened(fromScreen: .portfolio, sheet: .portfolioExportFormat)
-                            )
                             isExportFormatSheetShowing = true
                         }
                     )
@@ -100,9 +91,6 @@ struct PortfolioActionMenu: View {
                         action: {
                             isActionMenuExpanded = false
 
-                            AnalyticsManager.shared.log(
-                                SheetOpened(fromScreen: .portfolio, sheet: .coinSearch)
-                            )
                             isBenchmarkCoinSelectorShowing = true
                         }
                     )

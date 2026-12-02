@@ -28,60 +28,6 @@ extension Int {
         }
     }
 
-    var tabToScreenLabel: ScreenLabel? {
-        switch self {
-        case 0:
-            return .home
-        case 1:
-            return .portfolio
-        case 2:
-            return .market
-        case 3:
-            return .settings
-        default:
-            return nil
-        }
-    }
-
-    /// Page-selector titles on ``CryptoDetailScreen`` (analytics).
-    var cryptoDetailPageTabName: String {
-        switch self {
-        case 0: return "Overview"
-        case 1: return "About"
-        case 2: return "Portfolio"
-        case 3: return "Markets"
-        default: return "Unknown"
-        }
-    }
-
-    /// Page-selector titles on ``NFTDetailScreen`` (analytics).
-    var nftDetailPageTabName: String {
-        switch self {
-        case 0: return "Overview"
-        case 1: return "About"
-        case 2: return "Markets"
-        default: return "Unknown"
-        }
-    }
-
-    /// Page-selector titles on ``ExchangeDetailScreen`` (analytics).
-    var exchangeDetailPageTabName: String {
-        switch self {
-        case 0: return "Markets"
-        case 1: return "About"
-        default: return "Unknown"
-        }
-    }
-
-    /// Page-selector titles on ``DerivativeDetailScreen`` (analytics).
-    var derivativeDetailPageTabName: String {
-        switch self {
-        case 0: return "Perpetuals"
-        case 1: return "Futures"
-        default: return "Unknown"
-        }
-    }
-    
 #if IS_APP
     var trustColor: Color {
         switch self {
@@ -105,22 +51,4 @@ extension Int {
         }
     }
 #endif
-}
-
-extension Optional where Wrapped == Int {
-    var cryptoDetailPageTabName: String {
-        (self ?? 0).cryptoDetailPageTabName
-    }
-
-    var nftDetailPageTabName: String {
-        (self ?? 0).nftDetailPageTabName
-    }
-
-    var exchangeDetailPageTabName: String {
-        (self ?? 0).exchangeDetailPageTabName
-    }
-
-    var derivativeDetailPageTabName: String {
-        (self ?? 0).derivativeDetailPageTabName
-    }
 }

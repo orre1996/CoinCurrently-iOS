@@ -61,7 +61,6 @@ extension NavigationScreens {
         case .Search(let screenCase):
             SearchScreen(
                 screenCase: screenCase,
-                fromScreen: .search,
                 isSheet: false,
                 highlightId: nil,
                 hideId: nil,

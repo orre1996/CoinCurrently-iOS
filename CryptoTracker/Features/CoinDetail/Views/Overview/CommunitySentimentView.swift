@@ -15,7 +15,6 @@ struct CommunitySentimentView: View {
     
     let sentimentVotesUpPercentage: Double?
     let sentimentVotesDownPercentage: Double?
-    let fromScreen: ScreenLabel
     @Binding var showCommunitySentimentHelp: Bool
 
     private var valueFont: Font {
@@ -65,9 +64,6 @@ struct CommunitySentimentView: View {
     #if !IS_WATCH
     private var sentimentInfoButton: some View {
         Button(action: {
-            AnalyticsManager.shared.log(
-                SheetOpened(fromScreen: fromScreen, sheet: .communitySentimentHelp)
-            )
             showCommunitySentimentHelp = true
         }, label: {
             Image.info

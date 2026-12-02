@@ -87,7 +87,6 @@ struct CurrencyDetailScreen: View {
                             prices: viewModel.onlyPrices,
                             totalMarketCap: globalMarketViewModel.globalMarket?.data?.total_market_cap?.getConvertedCurrency(),
                             alerts: nil,
-                            fromScreen: .cryptoDetail,
                             isSelectingCurrency: $isSelectingCurrency,
                             selectedCurrency: $selectedCurrency,
                             showCommunitySentimentHelp: $showCommunitySentimentHelp,

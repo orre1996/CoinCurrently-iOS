@@ -85,7 +85,6 @@ struct ExchangeDetailAboutView: View {
             sections: sections,
             isLoading: false,
             emptyStateMessage: "When information about this exchange appears, it'll show up here.",
-            fromScreen: .exchangeDetail,
             webUrl: $webUrl,
             headerContent: hasExchangeInfo ? AnyView(ExchangeInfoCell(exchange: exchange)) : nil
         )

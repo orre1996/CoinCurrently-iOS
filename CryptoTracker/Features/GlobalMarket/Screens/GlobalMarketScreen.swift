@@ -50,8 +50,8 @@ struct GlobalMarketScreen: View {
                             )
                             
                             ChartTypeButtonsView(
-                                fromScreen: .globalMarket,
                                 selectedGraphType: viewModel.selectedChartType,
+                                includesPriceChartType: false,
                                 isCandleChartEnabled: false,
                                 inCompareScreen: false,
                                 imageCase: .nothing,
@@ -114,7 +114,6 @@ struct GlobalMarketScreen: View {
                                 )
                                 
                                 ChartTimeframeButtonsView(
-                                    fromScreen: .globalMarket,
                                     chartButtons: ChartButton.getButtons(from: .aDay, to: .max),
                                     selectedNumber: viewModel.selectedTimeFrame.rawValue,
                                     reader: reader,

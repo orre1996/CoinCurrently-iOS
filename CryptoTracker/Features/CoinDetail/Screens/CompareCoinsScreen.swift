@@ -65,16 +65,6 @@ struct CompareCoinsScreen: View {
                                     isWebSocketEnabled: viewModel.isWebSocketEnabled,
                                     changeCoin: {
                                         if viewModel.cryptoInfo?.id != nil {
-                                            AnalyticsManager.shared.log(
-                                                ChangeCompareCoin(
-                                                    fromScreen: .compareCoins,
-                                                    selection: .main,
-                                                    coinName: viewModel.cryptoInfo?.name ?? ""
-                                                )
-                                            )
-                                            AnalyticsManager.shared.log(
-                                                SheetOpened(fromScreen: .compareCoins, sheet: .coinSearch)
-                                            )
                                             compareWrapper = CompareWrapper(isSelectingMainCoin: true)
                                         }
                                     }
@@ -94,16 +84,6 @@ struct CompareCoinsScreen: View {
                                     isWebSocketEnabled: viewModel.isWebSocketEnabled,
                                     changeCoin: {
                                         if viewModel.comparedCryptoInfo?.id != nil {
-                                            AnalyticsManager.shared.log(
-                                                ChangeCompareCoin(
-                                                    fromScreen: .compareCoins,
-                                                    selection: .compare,
-                                                    coinName: viewModel.comparedCryptoInfo?.name ?? ""
-                                                )
-                                            )
-                                            AnalyticsManager.shared.log(
-                                                SheetOpened(fromScreen: .compareCoins, sheet: .coinSearch)
-                                            )
                                             compareWrapper = CompareWrapper(isSelectingMainCoin: false)
                                         }
                                     }
@@ -112,7 +92,6 @@ struct CompareCoinsScreen: View {
                             .padding(.horizontal, 16)
                             
                             ChartTypeButtonsView(
-                                fromScreen: .compareCoins,
                                 selectedGraphType: viewModel.currentChartType,
                                 isCandleChartEnabled: false,
                                 inCompareScreen: true,
@@ -199,7 +178,6 @@ struct CompareCoinsScreen: View {
                             )
                             
                             ChartTimeframeButtonsView(
-                                fromScreen: .compareCoins,
                                 chartButtons: ChartButton.getButtons(from: .anHour, to: .max),
                                 selectedNumber: viewModel.selectedTimeFrame.rawValue,
                                 reader: reader,
@@ -239,7 +217,6 @@ struct CompareCoinsScreen: View {
                             CompareSentimentView(
                                 mainCryptoInfo: viewModel.cryptoInfo,
                                 compareCryptoInfo: viewModel.comparedCryptoInfo,
-                                fromScreen: .compareCoins,
                                 showCommunitySentimentHelp: $showCommunitySentimentHelp
                             )
                             .accessibilitySortPriority(-2)
@@ -270,16 +247,6 @@ struct CompareCoinsScreen: View {
         .navigationPopGestureDisabled(viewModel.isDragging)
         .toolbar {
             Button(action: {
-                AnalyticsManager.shared.log(
-                    ChangeCompareCoin(
-                        fromScreen: .compareCoins,
-                        selection: .compare,
-                        coinName: viewModel.comparedCryptoInfo?.name ?? ""
-                    )
-                )
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .compareCoins, sheet: .coinSearch)
-                )
                 compareWrapper = CompareWrapper(isSelectingMainCoin: false)
             }, label: {
                 Image.changeCoin
@@ -327,7 +294,6 @@ struct CompareCoinsScreen: View {
         .sheet(item: $compareWrapper) { wrapper in
             SearchScreen(
                 screenCase: .search(list: .onlyCoins),
-                fromScreen: .compareCoins,
                 highlightId: wrapper.isSelectingMainCoin ? viewModel.cryptoInfo?.id : viewModel.comparedCryptoInfo?.id,
                 hideId: wrapper.isSelectingMainCoin ? viewModel.comparedCryptoInfo?.id : viewModel.cryptoInfo?.id,
                 close: { id, _, _ in

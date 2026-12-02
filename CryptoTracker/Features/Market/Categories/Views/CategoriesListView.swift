@@ -83,9 +83,6 @@ struct CategoriesListView: View {
             if !accessibilityVoiceOverEnabled {
                 ScrollUpButton(
                     action: {
-                        AnalyticsManager.shared.log(
-                            ScrollToTopPressed(fromScreen: .sectors)
-                        )
                         categoriesScrollToTop.toggle()
                     },
                     isVisible: showScrollToTopButton
@@ -136,7 +133,6 @@ struct CategoriesListView: View {
         .sheet(isPresented: $isSearchShowing) {
             SearchScreen(
                 screenCase: .search(list: .categories),
-                fromScreen: .sectors,
                 isSheet: true,
                 highlightId: nil,
                 hideId: nil,
@@ -149,9 +145,6 @@ struct CategoriesListView: View {
                 options: SortOption.sectorOptions,
                 selectedSortOption: viewModel.selectedSortOption,
                 newOptionSelected: { option in
-                    AnalyticsManager.shared.log(
-                        SortOptionSelected(fromScreen: .sectors, option: option)
-                    )
 
                     Task {
                         await viewModel.getCategories(
@@ -163,9 +156,6 @@ struct CategoriesListView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .tabDoubleTapped, object: nil)) { notification in
             if let index = notification.userInfo?[String.tabIndex] as? Int, index == 2, currentPage == 2 {
-                AnalyticsManager.shared.log(
-                    TabBarDoubleTapped(fromScreen: .sectors)
-                )
 
                 categoriesScrollToTop.toggle()
             }
@@ -176,9 +166,6 @@ struct CategoriesListView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button(action: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .sectors, sheet: .coinSearch)
-                    )
                     isSearchShowing = true
                 }, label: {
                     Image.search
@@ -199,9 +186,6 @@ struct CategoriesListView: View {
                     accessibilityLabel: Localization.format("Sort, currently selected: %@", Localization.string(viewModel.selectedSortOption.accessibilityTitle)),
                     icon: .sort,
                     action: {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .sectors, sheet: .sortBy)
-                        )
                         isSortShowing = true
                     }
                 )

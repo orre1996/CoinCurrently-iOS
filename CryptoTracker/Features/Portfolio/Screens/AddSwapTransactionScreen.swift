@@ -115,16 +115,12 @@ struct AddSwapTransactionScreen: View {
             CurrencyOptionsSheet(
                 selectedSortOption: viewModel.selectedCurrency,
                 newOptionSelected: {
-                    AnalyticsManager.shared.log(
-                        CurrencySelected(fromScreen: .newSwapTransaction, currency: $0.currency)
-                    )
                     viewModel.selectedCurrency = $0
                 }
             )
         }
         .sheet(item: $activeDatePicker) { mode in
             DateRangePickerSheet(
-                fromScreen: .newSwapTransaction,
                 dateComponents: mode.dateComponents,
                 initialDate: viewModel.date,
                 dateRange: viewModel.dateRange,
@@ -136,7 +132,6 @@ struct AddSwapTransactionScreen: View {
         .sheet(isPresented: $isSelectCoinShowing) {
             SearchScreen(
                 screenCase: .search(list: .onlyCoins),
-                fromScreen: .newSwapTransaction,
                 highlightId: viewModel.toInformation.0,
                 hideId: viewModel.currencyDetail?.id,
                 close: { id, symbol, _ in
@@ -145,9 +140,6 @@ struct AddSwapTransactionScreen: View {
                         return
                     }
 
-                    AnalyticsManager.shared.log(
-                        CurrencySelected(fromScreen: .newSwapTransaction, currency: symbol.uppercased())
-                    )
                     viewModel.toInformation = (id, symbol)
                 }
             )
@@ -223,9 +215,6 @@ struct AddSwapTransactionScreen: View {
                     CurrencyButton(
                         currency: viewModel.selectedCurrency,
                         selectNewCurrency: {
-                            AnalyticsManager.shared.log(
-                                SheetOpened(fromScreen: .newSwapTransaction, sheet: .currencySelector)
-                            )
                             isSelectingCurrency = true
                         }
                     )
@@ -259,9 +248,6 @@ struct AddSwapTransactionScreen: View {
                     CurrencyButton(
                         currency: CurrencyModel(code: viewModel.toInformation.1.uppercased()),
                         selectNewCurrency: {
-                            AnalyticsManager.shared.log(
-                                SheetOpened(fromScreen: .newSwapTransaction, sheet: .coinSearch)
-                            )
                             isSelectCoinShowing = true
                         }
                     )
@@ -329,9 +315,6 @@ struct AddSwapTransactionScreen: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 UIApplication.shared.endEditing()
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .newSwapTransaction, sheet: .newTransactionDate)
-                )
                 activeDatePicker = .date
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -363,9 +346,6 @@ struct AddSwapTransactionScreen: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 UIApplication.shared.endEditing()
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .newSwapTransaction, sheet: .newTransactionTime)
-                )
                 activeDatePicker = .time
             }
             .fixedSize(horizontal: false, vertical: true)

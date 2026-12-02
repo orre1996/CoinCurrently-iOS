@@ -18,7 +18,6 @@ struct CryptoDetailInfoCell: View {
     let contents: [String]
     let icons: [Image]
     var downloading: Bool = false
-    let fromScreen: ScreenLabel
     
     @Binding var infoUrl: String?
     
@@ -75,9 +74,6 @@ struct CryptoDetailInfoCell: View {
                 let displayLabel = content.urlDisplayLabel
 
                 Button(action: {
-                    AnalyticsManager.shared.log(
-                        WebViewOpened(fromScreen: fromScreen, url: content)
-                    )
                     infoUrl = content
                 }, label: {
                     HStack(spacing: 8) {
@@ -152,15 +148,6 @@ struct CryptoDetailInfoCell: View {
             .padding(.top, 16)
             .frame(maxWidth: .infinity, alignment: .center)
             .onTapGesture {
-                if showMore {
-                    AnalyticsManager.shared.log(
-                        ViewMoreCollapsed(fromScreen: fromScreen)
-                    )
-                } else {
-                    AnalyticsManager.shared.log(
-                        ViewMoreExpanded(fromScreen: fromScreen)
-                    )
-                }
                 showMore.toggle()
             }
     }

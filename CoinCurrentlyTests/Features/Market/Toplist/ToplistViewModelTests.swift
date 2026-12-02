@@ -18,8 +18,7 @@ struct ToplistViewModelTests {
             trendingRepository: MockVMTrendingRepository(),
             winnersLosersRepository: MockVMWinnersLosersRepository(),
             cryptoDetailRepository: MockVMCryptoDetailRepository(),
-            storageManager: emptyStorageManager(),
-            analyticsManager: AnalyticsManager.shared
+            storageManager: emptyStorageManager()
         )
 
         await viewModel.getToplist(newSortOption: .volumeDesc, newPriceChangeOption: .oneDay)
@@ -38,8 +37,7 @@ struct ToplistViewModelTests {
             trendingRepository: MockVMTrendingRepository(),
             winnersLosersRepository: MockVMWinnersLosersRepository(),
             cryptoDetailRepository: MockVMCryptoDetailRepository(),
-            storageManager: emptyStorageManager(),
-            analyticsManager: AnalyticsManager.shared
+            storageManager: emptyStorageManager()
         )
         await viewModel.getToplist(newSortOption: .mktCapDesc, newPriceChangeOption: .sevenDays)
 

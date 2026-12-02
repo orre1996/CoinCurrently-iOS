@@ -34,19 +34,10 @@ struct HomeScreen: View {
                                 gasFees: viewModel.gasFees,
                                 fearGreed: viewModel.fearGreed,
                                 navigateToGlobalMarket: {
-                                    AnalyticsManager.shared.log(
-                                        Navigate(fromScreen: .home, toScreen: .globalMarket)
-                                    )
                                     navigationViewModel.navPath.append(.GlobalMarket)
                                 }, navigateToGasFees: {
-                                    AnalyticsManager.shared.log(
-                                        Navigate(fromScreen: .home, toScreen: .gasFees)
-                                    )
                                     navigationViewModel.navPath.append(.GasFees)
                                 }, navigateToFearGreed: {
-                                    AnalyticsManager.shared.log(
-                                        Navigate(fromScreen: .home, toScreen: .fearGreed)
-                                    )
                                     navigationViewModel.navPath.append(.FearGreed)
                                 }
                             )
@@ -72,9 +63,6 @@ struct HomeScreen: View {
                         .id(id)
                         .onReceive(NotificationCenter.default.publisher(for: .tabDoubleTapped, object: nil)) { notification in
                             if let index = notification.userInfo?[String.tabIndex] as? Int, index == 0 {
-                                AnalyticsManager.shared.log(
-                                    TabBarDoubleTapped(fromScreen: .home)
-                                )
 
                                 withAnimation {
                                     swReader.scrollTo(id, anchor: .top)
@@ -85,9 +73,6 @@ struct HomeScreen: View {
                 }
                 .onChange(of: viewModel.selectedFilter) {
                     Task {
-                        AnalyticsManager.shared.log(
-                            HomeFilterSelected(fromScreen: .home, filter: viewModel.selectedFilter ?? .topCoins)
-                        )
                         await viewModel.downloadData()
                     }
                 }
@@ -167,9 +152,6 @@ struct HomeScreen: View {
                 await viewModel.favouriteButtonPressed(toplistItem: $0)
             },
             navigateToCryptoDetail: { coin in
-                AnalyticsManager.shared.log(
-                    Navigate(fromScreen: .home, toScreen: .cryptoDetail, coinName: coin.name)
-                )
                 navigationViewModel.navPath.append(
                     .CryptoDetail(
                         currencyDataModel: coin.toCryptoDetail
@@ -178,9 +160,6 @@ struct HomeScreen: View {
             },
             viewAllPressed: {
                 Task {
-                    AnalyticsManager.shared.log(
-                        ViewAll(fromScreen: .home, filter: viewModel.selectedFilter ?? .topCoins)
-                    )
                     await viewModel.toplistSeeAll()
                     navigationViewModel.selectedTab = 2
                 }

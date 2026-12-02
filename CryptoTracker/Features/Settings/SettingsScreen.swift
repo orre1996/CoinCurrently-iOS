@@ -101,9 +101,6 @@ struct SettingsScreen: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .tabDoubleTapped, object: nil)) { notification in
             if let index = notification.userInfo?[String.tabIndex] as? Int, index == 3, !resetAppOpen {
-                AnalyticsManager.shared.log(
-                    TabBarDoubleTapped(fromScreen: .settings)
-                )
 
                 scrollToTopActive.toggle()
             }
@@ -125,9 +122,6 @@ struct SettingsScreen: View {
                 selectedSortOption: appColorScheme.rawValue,
                 newOptionSelected: {
                     appColorScheme = AppColorScheme(rawValue: $0) ?? .light
-                    AnalyticsManager.shared.log(
-                        ThemeSelected(fromScreen: .settings, theme: appColorScheme)
-                    )
                 }
             )
         }
@@ -139,9 +133,6 @@ struct SettingsScreen: View {
                 newOptionSelected: {
                     selectedStartTab = StartTab(rawValue: $0) ?? .home
                     SettingsManager.shared.set(data: selectedStartTab, key: AppSettingKey.startTab)
-                    AnalyticsManager.shared.log(
-                        StartTabSelected(fromScreen: .settings, tab: selectedStartTab)
-                    )
                 }
             )
         }
@@ -154,9 +145,6 @@ struct SettingsScreen: View {
                     NotificationCenter.default.post(name: .appLanguageDidChange, object: nil)
                     AppIconShortcutsManager().configure()
                     WidgetReloadService.shared.forceUpdateWidgets()
-                    AnalyticsManager.shared.log(
-                        LanguageSelected(fromScreen: .settings, language: selectedLanguage.storageValue)
-                    )
                 }
             )
         }
@@ -166,9 +154,6 @@ struct SettingsScreen: View {
                 newOptionSelected: {
                     selectedCurrency = $0
                     SettingsManager.shared.set(data: selectedCurrency, key: GlobalSettingKey.selectedCurrency)
-                    AnalyticsManager.shared.log(
-                        CurrencySelected(fromScreen: .settings, currency: selectedCurrency.currency)
-                    )
                     Task {
                         await refreshCachedSections()
                         WidgetReloadService.shared.forceUpdateWidgets()
@@ -216,9 +201,6 @@ struct SettingsScreen: View {
                     subTitle: "\(selectedCurrency.code) (\(selectedCurrency.symbol))",
                     accessibilityText: Localization.format("Currency, currently selected %@", selectedCurrency.localizedName)
                 ) {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .settings, sheet: .currencySelector)
-                    )
                     isSelectingCurrency = true
                 }
                 
@@ -229,9 +211,6 @@ struct SettingsScreen: View {
                     subTitle: selectedLanguage.settingsSubtitle,
                     accessibilityText: Localization.format("Language, currently selected %@", Localization.string(selectedLanguage.settingsSubtitle))
                 ) {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .settings, sheet: .language)
-                    )
                     isSelectingLanguage = true
                 }
                 
@@ -242,9 +221,6 @@ struct SettingsScreen: View {
                     subTitle: selectedStartTab.rawValue,
                     accessibilityText: Localization.format("Start tab, currently selected %@", Localization.string(selectedStartTab.rawValue))
                 ) {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .settings, sheet: .startTab)
-                    )
                     isSelectingStartTab = true
                 }
                 
@@ -255,9 +231,6 @@ struct SettingsScreen: View {
                     subTitle: appColorScheme.rawValue,
                     accessibilityText: Localization.format("Theme, currently selected %@", Localization.string(appColorScheme.rawValue))
                 ) {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .settings, sheet: .theme)
-                    )
                     isSelectingTheme = true
                 }
                 
@@ -272,15 +245,6 @@ struct SettingsScreen: View {
                     webSocketEnabled.toggle()
                     SettingsManager.shared.set(data: webSocketEnabled, key: AppSettingKey.webSocketEnabled)
 
-                    if webSocketEnabled {
-                        AnalyticsManager.shared.log(
-                            EnabledWebSocket(fromScreen: .settings)
-                        )
-                    } else {
-                        AnalyticsManager.shared.log(
-                            DisabledWebSocket(fromScreen: .settings)
-                        )
-                    }
                 }
                 
                 Separator()
@@ -296,15 +260,6 @@ struct SettingsScreen: View {
                     WidgetReloadService.shared.forceUpdateWidgets()
                     NotificationCenter.default.post(name: .colorBlindnessFilterChanged, object: nil)
 
-                    if colorBlindnessFilterEnabled {
-                        AnalyticsManager.shared.log(
-                            EnabledColorBlindnessFilter(fromScreen: .settings)
-                        )
-                    } else {
-                        AnalyticsManager.shared.log(
-                            DisabledColorBlindnessFilter(fromScreen: .settings)
-                        )
-                    }
                 }
             }
             .cardBackground()
@@ -324,9 +279,6 @@ struct SettingsScreen: View {
                     title: "Converter",
                     accessibilityText: "Navigate to Converter"
                 ) {
-                    AnalyticsManager.shared.log(
-                        Navigate(fromScreen: .settings, toScreen: .converter)
-                    )
                     navigationViewModel.navPath.append(NavigationScreens.Converter)
                 }
                 
@@ -336,9 +288,6 @@ struct SettingsScreen: View {
                     title: "Price Alerts",
                     accessibilityText: "Navigate to Price Alerts"
                 ) {
-                    AnalyticsManager.shared.log(
-                        Navigate(fromScreen: .settings, toScreen: .priceAlerts)
-                    )
                     navigationViewModel.navPath.append(NavigationScreens.PriceAlerts)
                 }
             }
@@ -369,24 +318,12 @@ struct SettingsScreen: View {
                         isAuthenticationEnabled.toggle()
                         SettingsManager.shared.set(data: isAuthenticationEnabled, key: AppSettingKey.authenticationEnabled)
 
-                        if isAuthenticationEnabled {
-                            AnalyticsManager.shared.log(
-                                EnabledFaceID(fromScreen: .settings)
-                            )
-                        } else {
-                            AnalyticsManager.shared.log(
-                                DisabledFaceID(fromScreen: .settings)
-                            )
-                        }
                     }
                 }
                 
                 Separator()
                 
                 Button(action: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .settings, sheet: .resetApp)
-                    )
                     resetAppOpen = true
                 }) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -427,14 +364,8 @@ struct SettingsScreen: View {
                     withExternalIcon: true
                 ) {
                     if let url = URL(string: "itms-apps://apple.com/app/id1543974454") {
-                        AnalyticsManager.shared.log(
-                            WebViewOpened(fromScreen: .settings, url: url.absoluteString)
-                        )
                         UIApplication.shared.open(url)
                     } else if let url = URL(string: "https://apps.apple.com/se/app/coincurrently/id1543974454#?platform=iphone") {
-                        AnalyticsManager.shared.log(
-                            WebViewOpened(fromScreen: .settings, url: url.absoluteString)
-                        )
                         UIApplication.shared.open(url)
                     }
                 }
@@ -447,9 +378,6 @@ struct SettingsScreen: View {
                     withExternalIcon: true
                 ) {
                     if let url = URL(string: "https://www.reddit.com/r/coincurrently") {
-                        AnalyticsManager.shared.log(
-                            WebViewOpened(fromScreen: .settings, url: url.absoluteString)
-                        )
                         UIApplication.shared.open(url)
                     }
                 }
@@ -462,9 +390,6 @@ struct SettingsScreen: View {
                     withExternalIcon: true
                 ) {
                     if let url = URL(string: "https://twitter.com/CoinCurrently") {
-                        AnalyticsManager.shared.log(
-                            WebViewOpened(fromScreen: .settings, url: url.absoluteString)
-                        )
                         UIApplication.shared.open(url)
                     }
                 }
@@ -486,9 +411,6 @@ struct SettingsScreen: View {
                     accessibilityText: "Navigate to Help us improve",
                     withArrow: true,
                 ) {
-                    AnalyticsManager.shared.log(
-                        Navigate(fromScreen: .settings, toScreen: .feedback)
-                    )
                     navigationViewModel.navPath.append(.Feedback)
                 }
             }
@@ -507,21 +429,15 @@ struct SettingsScreen: View {
                     title: "CoinCurrently iOS",
                     withExternalIcon: true
                 ) {
-                    openSourceLink(
-                        "https://github.com/orre1996/CoinCurrently-iOS",
-                        platform: .ios
-                    )
+                    openSourceLink("https://github.com/orre1996/CoinCurrently-iOS")
                 }
             }
             .cardBackground()
         }
     }
 
-    private func openSourceLink(_ urlString: String, platform: SourcePlatform) {
+    private func openSourceLink(_ urlString: String) {
         guard let url = URL(string: urlString) else { return }
-        AnalyticsManager.shared.log(
-            SourceLinkOpened(fromScreen: .settings, platform: platform)
-        )
         UIApplication.shared.open(url)
     }
     
@@ -537,9 +453,6 @@ struct SettingsScreen: View {
                     withExternalIcon: true
                 ) {
                     if let url = URL(string: "https://coincurrently.app/terms") {
-                        AnalyticsManager.shared.log(
-                            WebViewOpened(fromScreen: .settings, url: url.absoluteString)
-                        )
                         UIApplication.shared.open(url)
                     }
                 }
@@ -552,9 +465,6 @@ struct SettingsScreen: View {
                     withExternalIcon: true
                 ) {
                     if let url = URL(string: "https://coincurrently.app/privacy") {
-                        AnalyticsManager.shared.log(
-                            WebViewOpened(fromScreen: .settings, url: url.absoluteString)
-                        )
                         UIApplication.shared.open(url)
                     }
                 }
@@ -591,17 +501,6 @@ struct SettingsScreen: View {
         ].joined(separator: "\n")
 
         let activityViewController = UIActivityViewController(activityItems: [ActivityControllerItemSource(title: "CoinCurrently", text: text)], applicationActivities: nil)
-
-        activityViewController.completionWithItemsHandler = { activityType, completed, _, _ in
-            let typeKey = activityType?.rawValue ?? "none"
-            AnalyticsManager.shared.log(
-                AppShareActivityCompleted(
-                    fromScreen: .settings,
-                    activityType: typeKey,
-                    completed: completed
-                )
-            )
-        }
 
         if let popoverController = activityViewController.popoverPresentationController {
             popoverController.sourceView = UIApplication.shared.window?.rootViewController?.view

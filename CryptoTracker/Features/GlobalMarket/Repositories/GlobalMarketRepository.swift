@@ -47,12 +47,15 @@ final actor GlobalMarketRepositoryImp: GlobalMarketRepository {
         }
     }
     
-    private var hasLoadedFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
     
     func ensureCacheLoaded() async {
-        guard !hasLoadedFromStorage else { return }
-        hasLoadedFromStorage = true
-        
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         if let global: GlobalMarketModel = await networkManager.getCached(endpoint: .global) {
             cachedGlobalMarket = CachedData(data: global, date: Date())
         }

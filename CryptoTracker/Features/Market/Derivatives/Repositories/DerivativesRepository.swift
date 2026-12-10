@@ -27,11 +27,15 @@ final actor DerivativesRepositoryImp: DerivativesRepository {
         self.cachedDerivatives = [:]
     }
     
-    private var hasLoadedFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
     
     func ensureCacheLoaded() async {
-        guard !hasLoadedFromStorage else { return }
-        hasLoadedFromStorage = true
+        await cacheLoadGate.runIfNeeded {
+            await self.loadCacheFromStorage()
+        }
+    }
+
+    private func loadCacheFromStorage() async {
         for sortOption in SortOption.derivativesOptions {
             if let derivatives: [Derivative] = await networkManager.getCached(endpoint: .allDerivatives(sortOption: sortOption)) {
                 cachedDerivatives[sortOption.derivativesApiValue] = CachedData(data: derivatives, date: Date())

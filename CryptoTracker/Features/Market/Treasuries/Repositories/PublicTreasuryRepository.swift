@@ -27,7 +27,7 @@ final actor PublicTreasuryRepositoryImp: PublicTreasuryRepository {
     private(set) var cachedPublicTreasury: [String: CachedData<PublicTreasuryModel>] = [:]
     private var cachedEntitiesList: [String: CachedData<[TreasuryEntityListItem]>] = [:]
 
-    private var loadedCacheKeys = Set<String>()
+    private var cacheLoadGates: [String: AsyncOnceGate] = [:]
 
     init(networkManager: NetworkManager = NetworkManagerImp.shared) {
         self.networkManager = networkManager
@@ -35,9 +35,22 @@ final actor PublicTreasuryRepositoryImp: PublicTreasuryRepository {
 
     func ensureCacheLoaded(entity: TreasuryEntity, coinId: String) async {
         let key = cacheKey(entity: entity, coinId: coinId)
-        guard !loadedCacheKeys.contains(key) else { return }
-        loadedCacheKeys.insert(key)
+        let gate = cacheLoadGate(for: key)
+        await gate.runIfNeeded {
+            await self.loadCacheFromStorage(entity: entity, coinId: coinId, key: key)
+        }
+    }
 
+    private func cacheLoadGate(for key: String) -> AsyncOnceGate {
+        if let existing = cacheLoadGates[key] {
+            return existing
+        }
+        let gate = AsyncOnceGate()
+        cacheLoadGates[key] = gate
+        return gate
+    }
+
+    private func loadCacheFromStorage(entity: TreasuryEntity, coinId: String, key: String) async {
         await ensureEntitiesListLoaded(entity: entity)
 
         if let treasury: PublicTreasuryModel = await networkManager.getCached(

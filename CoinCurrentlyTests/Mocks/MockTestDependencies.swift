@@ -14,20 +14,27 @@ import FirebaseAuth
 
 actor MockRepoNetworkManager: NetworkManager {
     private var getResult: Any?
+    private var getCachedResult: Any?
     private var getRawResult: (Data, HTTPURLResponse)?
     private var postResult: (Any?, Int)
+    private var getCachedDelayNanoseconds: UInt64 = 0
     private(set) var getCallCount = 0
+    private(set) var getCachedCallCount = 0
     private(set) var getRawCallCount = 0
     private(set) var postCallCount = 0
 
     init(
         getResult: Any? = nil,
+        getCachedResult: Any? = nil,
         getRawResult: (Data, HTTPURLResponse)? = nil,
-        postResult: (Any?, Int) = (nil, 404)
+        postResult: (Any?, Int) = (nil, 404),
+        getCachedDelayNanoseconds: UInt64 = 0
     ) {
         self.getResult = getResult
+        self.getCachedResult = getCachedResult ?? getResult
         self.getRawResult = getRawResult
         self.postResult = postResult
+        self.getCachedDelayNanoseconds = getCachedDelayNanoseconds
     }
 
     func setGetResult(_ result: Any?) {
@@ -55,7 +62,11 @@ actor MockRepoNetworkManager: NetworkManager {
     }
 
     func getCached<T: Decodable>(endpoint: Endpoint) async -> T? {
-        return getResult as? T
+        getCachedCallCount += 1
+        if getCachedDelayNanoseconds > 0 {
+            try? await Task.sleep(nanoseconds: getCachedDelayNanoseconds)
+        }
+        return getCachedResult as? T
     }
 
     func persistDecodedResponse<T: Encodable>(_ value: T, endpoint: Endpoint) async {}

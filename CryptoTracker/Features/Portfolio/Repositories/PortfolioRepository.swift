@@ -81,17 +81,15 @@ final actor PortfolioRepositoryImp: PortfolioRepository {
         self.cachedPortfolioPrices = nil
     }
     
-    private var hasLoadedFromStorage = false
+    private let cacheLoadGate = AsyncOnceGate()
     
     func ensureCacheLoaded() async {
 #if IS_WIDGET
         await loadFromStorage()
 #else
-        guard !hasLoadedFromStorage else {
-            return
+        await cacheLoadGate.runIfNeeded {
+            await self.loadFromStorage()
         }
-        hasLoadedFromStorage = true
-        await loadFromStorage()
 #endif
     }
     
@@ -130,7 +128,7 @@ final actor PortfolioRepositoryImp: PortfolioRepository {
     func resetData(onlyPies: Bool = false) {
         cachedPortfolioPies = nil
         cachedPortfolioPrices = nil
-        hasLoadedFromStorage = false
+        cacheLoadGate.reset()
     }
     
     func getPortfolio() async -> CachedPortfolioPies? {

@@ -31,13 +31,6 @@ struct CategoryDetailScreen: View {
                 currentPage: .constant(0),
                 category: category,
                 handleCurrencyClick: { coin in
-                    AnalyticsManager.shared.log(
-                        Navigate(
-                            fromScreen: .categoryDetail,
-                            toScreen: .cryptoDetail,
-                            coinName: coin.name ?? ""
-                        )
-                    )
                     navigationViewModel.navPath.append(
                         NavigationScreens.CryptoDetail(
                             currencyDataModel: coin.toCryptoDetail

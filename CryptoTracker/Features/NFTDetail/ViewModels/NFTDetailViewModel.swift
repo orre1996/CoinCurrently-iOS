@@ -312,10 +312,6 @@ final class NFTDetailViewModelImp: NFTDetailViewModel, ChartHoverHosting {
         isChartFiat.toggle()
         await storageManager.save(type: AppSettingKey.isNFTChartFiat.rawValue, data: isChartFiat)
 
-        AnalyticsManager.shared.log(
-            ChartFiatNativeModeChanged(fromScreen: .nftDetail, isChartFiat: isChartFiat)
-        )
-
         await setSelectedCurrency()
         setTimestamps()
         setPrices()
@@ -519,18 +515,7 @@ final class NFTDetailViewModelImp: NFTDetailViewModel, ChartHoverHosting {
         
         let activityItemSource = ActivityControllerItemSource(title: "CoinCurrently", text: text)
         let activityViewController = UIActivityViewController(activityItems: [image, activityItemSource], applicationActivities: nil)
-        
-        activityViewController.completionWithItemsHandler = { activityType, completed, _, _ in
-            let typeKey = activityType?.rawValue ?? "none"
-            AnalyticsManager.shared.log(
-                AppShareActivityCompleted(
-                    fromScreen: .nftDetail,
-                    activityType: typeKey,
-                    completed: completed
-                )
-            )
-        }
-        
+
         if let popover = activityViewController.popoverPresentationController,
            let rootView = UIApplication.shared.window?.rootViewController?.view {
             popover.sourceView = rootView

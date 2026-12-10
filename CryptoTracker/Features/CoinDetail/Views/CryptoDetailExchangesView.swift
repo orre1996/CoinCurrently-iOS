@@ -18,7 +18,6 @@ struct CryptoDetailExchangesView: View {
     var sortByPriceDescending: Bool = true
     var showVolumeOverride: Bool? = nil
     var useExchangeStyle: Bool = false
-    let fromScreen: ScreenLabel
     let selectedSortOption: SortOption
     let errorMessage: String
     @Binding var isSortShowing: Bool
@@ -30,9 +29,6 @@ struct CryptoDetailExchangesView: View {
                 accessibilityLabel: Localization.format("Sort, currently selected: %@", Localization.string(selectedSortOption.accessibilityTitle)),
                 icon: .sort,
                 action: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: fromScreen, sheet: .sortBy)
-                    )
                     isSortShowing = true
                 }
             )
@@ -123,7 +119,6 @@ struct CryptoDetailExchangesView: View {
                 item: nil,
                 showVolume: showVolume,
                 useExchangeStyle: useExchangeStyle,
-                fromScreen: fromScreen,
                 isLastRow: index == rowCount - 1,
                 headerLabel: headerLabel
             )
@@ -137,7 +132,6 @@ struct CryptoDetailExchangesView: View {
                 item: item,
                 showVolume: showVolume,
                 useExchangeStyle: useExchangeStyle,
-                fromScreen: fromScreen,
                 isLastRow: item == items.last,
                 headerLabel: headerLabel
             )
@@ -157,7 +151,6 @@ struct CryptoDetailExchangeRow: View {
     let item: ExchangeMarketItem?
     let showVolume: Bool
     let useExchangeStyle: Bool
-    let fromScreen: ScreenLabel
     let isLastRow: Bool
     let headerLabel: String
     
@@ -208,9 +201,6 @@ struct CryptoDetailExchangeRow: View {
                 return
             }
             
-            AnalyticsManager.shared.log(
-                WebViewOpened(fromScreen: fromScreen, url: url.absoluteString)
-            )
             openURL(url)
         }
     }

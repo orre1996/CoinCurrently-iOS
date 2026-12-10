@@ -65,13 +65,6 @@ struct PortfolioScreen: View {
                 isBenchmarkCoinSelectorShowing: $isBenchmarkCoinSelectorShowing
             )
         }
-        .onChange(of: currentPage) { _, page in
-            if let page, page >= 0, page < Self.portfolioPageTabTitles.count {
-                AnalyticsManager.shared.log(
-                    TabChanged(fromScreen: .portfolio, selectedTabName: Self.portfolioPageTabTitles[page])
-                )
-            }
-        }
         .onReceive(NotificationCenter.default.publisher(for: .newTransaction, object: nil)) { notification in
             Task {
                 await viewModel.refreshPortfolioData()
@@ -93,9 +86,6 @@ struct PortfolioScreen: View {
                         buttonTitle: Localization.string("View Details"),
                         snackBarType: .success,
                         buttonCallback: {
-                            AnalyticsManager.shared.log(
-                                SheetOpened(fromScreen: .portfolio, sheet: .portfolioTransactionDetails)
-                            )
                             selectedEvent = PortfolioEventWrapper.transaction(transaction)
                         }
                     )
@@ -105,9 +95,6 @@ struct PortfolioScreen: View {
                         buttonTitle: Localization.string("View Details"),
                         snackBarType: .success,
                         buttonCallback: {
-                            AnalyticsManager.shared.log(
-                                SheetOpened(fromScreen: .portfolio, sheet: .portfolioTransactionDetails)
-                            )
                             selectedEvent = PortfolioEventWrapper.swap(swap)
                         }
                     )
@@ -125,13 +112,6 @@ struct PortfolioScreen: View {
                         buttonTitle: Localization.string("View Details"),
                         snackBarType: .success,
                         buttonCallback: {
-                            AnalyticsManager.shared.log(
-                                Navigate(
-                                    fromScreen: .portfolio,
-                                    toScreen: .walletDetails,
-                                    coinName: coin.name ?? ""
-                                )
-                            )
                             navigationViewModel.navPath.append(
                                 NavigationScreens.WalletDetails(
                                     wallet: wallet,
@@ -155,7 +135,6 @@ struct PortfolioScreen: View {
         .sheet(isPresented: $isBenchmarkCoinSelectorShowing) {
             SearchScreen(
                 screenCase: .search(list: .onlyCoins),
-                fromScreen: .portfolio,
                 highlightId: viewModel.benchmarkCoin?.id,
                 hideId: nil,
                 close: { id, _, _ in
@@ -174,9 +153,6 @@ struct PortfolioScreen: View {
         .sheet(isPresented: $isTransactionTypeSheetShowing) {
             SelectTransactionTypeSheet(
                 transactionSelected: { type in
-                    AnalyticsManager.shared.log(
-                        Navigate(fromScreen: .portfolio, toScreen: .search)
-                    )
                     navigationViewModel.navPath.append(
                         NavigationScreens.Search(
                             screenCase: .transaction(
@@ -189,20 +165,17 @@ struct PortfolioScreen: View {
         }
         .sheet(isPresented: $isSelectingCoinFilter) {
             SelectCoinsSheet(
-                fromScreen: .portfolio,
                 coins: viewModel.holdings.coinFilterList,
                 selectedCoins: $viewModel.transactions.coinFilters
             )
         }
         .sheet(isPresented: $isSelectingTypeFilter) {
             SelectTypesSheet(
-                fromScreen: .portfolio,
                 transactionTypes: $viewModel.transactions.typeFilters
             )
         }
         .sheet(isPresented: $isSelectingDateFilter) {
             SelectDateSheet(
-                fromScreen: .portfolio,
                 selectedOption: $viewModel.transactions.dateFilter,
                 selectCustomDate: {
                     isSelectingDates = true
@@ -213,7 +186,6 @@ struct PortfolioScreen: View {
             DateFilterSheet(
                 startDate: temporaryCustomDate.startDate,
                 endDate: temporaryCustomDate.endDate,
-                fromScreen: .portfolio,
                 selectDate: {
                     isPickingStartDate = $0 == .start
                     isDatePickerShowing = true
@@ -231,7 +203,6 @@ struct PortfolioScreen: View {
             isSelectingDates = true
         }) {
             DateRangePickerSheet(
-                fromScreen: .portfolio,
                 dateComponents: .date,
                 initialDate: isPickingStartDate
                     ? (temporaryCustomDate.startDate ?? Date())
@@ -272,13 +243,6 @@ struct PortfolioScreen: View {
                     transaction: transaction,
                     hideData: viewModel.hideData,
                     editTransaction: {
-                        AnalyticsManager.shared.log(
-                            Navigate(
-                                fromScreen: .portfolio,
-                                toScreen: .newPortfolioTransaction,
-                                coinName: coin?.name ?? ""
-                            )
-                        )
                         navigationViewModel.navPath.append(
                             NavigationScreens.AddPortfolioTransaction(
                                 transactionType: $0.transactionType,
@@ -288,13 +252,6 @@ struct PortfolioScreen: View {
                         )
                     },
                     deleteTransaction: { transaction in
-                        AnalyticsManager.shared.log(
-                            PortfolioTransactionDeleted(
-                                fromScreen: .portfolio,
-                                coinName: coin?.name ?? "",
-                                kind: .transaction
-                            )
-                        )
                         Task {
                             await viewModel.deleteTransaction(transaction)
                         }
@@ -310,13 +267,6 @@ struct PortfolioScreen: View {
                     portfolio: viewModel.portfolio,
                     hideData: viewModel.hideData,
                     editTransaction: {
-                        AnalyticsManager.shared.log(
-                            Navigate(
-                                fromScreen: .portfolio,
-                                toScreen: .newSwapTransaction,
-                                coinName: coin?.name ?? ""
-                            )
-                        )
                         navigationViewModel.navPath.append(
                             NavigationScreens.PortfolioSwapTransaction(
                                 transactionType: .swap,
@@ -329,13 +279,6 @@ struct PortfolioScreen: View {
                         )
                     },
                     deleteTransaction: { transaction in
-                        AnalyticsManager.shared.log(
-                            PortfolioTransactionDeleted(
-                                fromScreen: .portfolio,
-                                coinName: coin?.name ?? "",
-                                kind: .swap
-                            )
-                        )
                         Task {
                             await viewModel.deleteTransaction(transaction)
                         }
@@ -403,9 +346,6 @@ struct PortfolioScreen: View {
                         }
                         .onReceive(NotificationCenter.default.publisher(for: .tabDoubleTapped, object: nil)) { notification in
                             if let index = notification.userInfo?[String.tabIndex] as? Int, index == 1 {
-                                AnalyticsManager.shared.log(
-                                    TabBarDoubleTapped(fromScreen: .portfolio)
-                                )
                                 
                                 withAnimation {
                                     scrollViewReader.scrollTo(id, anchor: .top)

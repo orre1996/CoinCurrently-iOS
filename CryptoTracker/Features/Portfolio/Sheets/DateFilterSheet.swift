@@ -25,7 +25,6 @@ struct DateFilterSheet: View {
     @State var startDate: Date? = nil
     @State var endDate: Date? = nil
 
-    let fromScreen: ScreenLabel
     let selectDate: (DateFieldOption) -> Void
     let clearDate: () -> Void
     let applyDate: (DateOption) -> Void
@@ -101,9 +100,6 @@ struct DateFilterSheet: View {
         .accessibilityLabel(Localization.format("Start Date: %@", accessibleStartDate))
         .accessibilityAddTraits(.isButton)
         .onTapGesture {
-            AnalyticsManager.shared.log(
-                DateFilterCustomFieldOpened(fromScreen: fromScreen, field: .start)
-            )
             presentationMode.wrappedValue.dismiss()
             selectDate(.start)
         }
@@ -137,9 +133,6 @@ struct DateFilterSheet: View {
         .accessibilityLabel(Localization.format("End Date: %@", accessibleEndDate))
         .accessibilityAddTraits(.isButton)
         .onTapGesture {
-            AnalyticsManager.shared.log(
-                DateFilterCustomFieldOpened(fromScreen: fromScreen, field: .end)
-            )
             presentationMode.wrappedValue.dismiss()
             selectDate(.end)
         }
@@ -156,9 +149,6 @@ struct DateFilterSheet: View {
                 fullWidth: true,
                 opaqueBackground: true,
                 action: {
-                    AnalyticsManager.shared.log(
-                        DateFilterCustomCleared(fromScreen: fromScreen)
-                    )
                     startDate = nil
                     endDate = nil
                     clearDate()
@@ -175,9 +165,6 @@ struct DateFilterSheet: View {
                         return
                     }
                     
-                    AnalyticsManager.shared.log(
-                        DateFilterCustomApplied(fromScreen: fromScreen)
-                    )
                     applyDate(DateOption.custom(startDate: startDate, endDate: endDate))
                     presentationMode.wrappedValue.dismiss()
                 }

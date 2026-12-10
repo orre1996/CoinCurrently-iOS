@@ -147,21 +147,6 @@ final class AddSwapTransactionViewModelImp: AddSwapTransactionViewModel {
             await addTransaction(transaction: newTransaction)
         }
 
-        if isNewTransaction {
-            AnalyticsManager.shared.log(
-                TransactionAdded(
-                    fromScreen: .newSwapTransaction,
-                    coinName: currencyDetail?.name ?? ""
-                )
-            )
-        } else {
-            AnalyticsManager.shared.log(
-                TransactionEdited(
-                    fromScreen: .newSwapTransaction,
-                    coinName: currencyDetail?.name ?? ""
-                )
-            )
-        }
         
         NotificationCenter.default.post(
             Notification(

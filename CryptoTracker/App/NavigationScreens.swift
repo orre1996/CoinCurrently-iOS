@@ -9,8 +9,6 @@ import Foundation
 import SwiftUI
 
 enum NavigationScreens: Codable, Equatable, Hashable {
-    
-    // For analytics
     case Home
     case Portfolio
     case Market
@@ -128,8 +126,6 @@ enum NavigationScreens: Codable, Equatable, Hashable {
             "Converter"
         case .PriceAlerts:
             "PriceAlerts"
-            
-        // For analytics
         case .Home:
             "Home"
         case .Portfolio:
@@ -141,69 +137,4 @@ enum NavigationScreens: Codable, Equatable, Hashable {
             
         }
     }
-}
-
-/// Parameter-free screen identifiers for analytics (aligned with ``NavigationScreens/rawValue``).
-enum ScreenLabel: String {
-    case mainFlow = "MainFlow"
-    case cryptoDetail = "CryptoDetail"
-    case compareCoins = "CompareCoins"
-    case newPortfolioTransaction = "NewPortfolioTransaction"
-    case newSwapTransaction = "PortfolioSwapTransaction"
-    case newImportTransaction = "NewImportTransaction"
-    case feedback = "Feedback"
-    case fearGreed = "FearGreed"
-    case globalMarket = "GlobalMarket"
-    case gasFees = "GasFees"
-    case search = "Search"
-    case walletDetails = "WalletDetails"
-    case nftDetail = "NFTDetail"
-    case categoryDetail = "CategoryDetail"
-    case heatmap = "Heatmap"
-    case exchangeDetail = "ExchangeDetail"
-    case derivativeDetail = "DerivativeDetail"
-    case treasuryDetail = "TreasuryDetail"
-    case currencySelector = "CurrencySelector"
-    case converter = "Converter"
-    case priceAlerts = "PriceAlerts"
-    case settings = "Settings"
-    case home = "Home"
-    case portfolio = "Portfolio"
-    case market = "Market"
-    case toplist = "Toplist"
-    case nfts = "NFTs"
-    case treasuries = "Treasuries"
-    case sectors = "Sectors"
-    case exchanges = "Exchanges"
-    case derivatives = "Derivatives"
-}
-
-enum SheetLabel: String {
-    case communitySentimentHelp = "CommunitySentimentHelp"
-    case fearGreedHelp = "FearGreedHelp"
-    case gasFeesHelp = "GasFeesHelp"
-    case gasFeesCost = "GasFeesCost"
-    case coinSearch = "CoinSearch"
-    case currencySelector = "CurrencySelector"
-    case language = "Language"
-    case theme = "Theme"
-    case startTab = "StartTab"
-    case resetApp = "ResetApp"
-    case newPriceAlert = "NewPriceAlert"
-    case sortBy = "SortBy"
-    case priceChange = "PriceChange"
-    case heatmapWeighting = "HeatmapWeighting"
-    case platform = "Platform"
-    case renameWallet = "RenameWallet"
-    case deleteWallet = "DeleteWallet"
-    case walletInfo = "WalletInfo"
-    case portfolioTypeFilter = "PortfolioTypeFilter"
-    case portfolioDateFilter = "PortfolioDateFilter"
-    case portfolioCoinFilter = "PortfolioCoinFilter"
-    case portfolioTransactionDetails = "PortfolioTransactionDetails"
-    case portfolioAddTransactionType = "PortfolioAddTransactionType"
-    case portfolioExportFormat = "PortfolioExportFormat"
-    case newTransactionDate = "NewTransactionDate"
-    case newTransactionTime = "NewTransactionTime"
-    case derivativeDetailSheet = "DerivativeDetailSheet"
 }

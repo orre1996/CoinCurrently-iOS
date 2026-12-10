@@ -84,9 +84,6 @@ struct DerivativesListView: View {
             if !accessibilityVoiceOverEnabled {
                 ScrollUpButton(
                     action: {
-                        AnalyticsManager.shared.log(
-                            ScrollToTopPressed(fromScreen: .derivatives)
-                        )
                         derivativesScrollToTop.toggle()
                     },
                     isVisible: showScrollToTopButton
@@ -137,9 +134,6 @@ struct DerivativesListView: View {
                 options: SortOption.derivativesOptions,
                 selectedSortOption: viewModel.selectedSortOption,
                 newOptionSelected: { option in
-                    AnalyticsManager.shared.log(
-                        SortOptionSelected(fromScreen: .derivatives, option: option)
-                    )
 
                     Task {
                         await viewModel.getDerivatives(
@@ -151,9 +145,6 @@ struct DerivativesListView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .tabDoubleTapped, object: nil)) { notification in
             if let index = notification.userInfo?[String.tabIndex] as? Int, index == 2, currentPage == 4 {
-                AnalyticsManager.shared.log(
-                    TabBarDoubleTapped(fromScreen: .derivatives)
-                )
 
                 derivativesScrollToTop.toggle()
             }
@@ -168,9 +159,6 @@ struct DerivativesListView: View {
                     accessibilityLabel: Localization.format("Sort, currently selected: %@", Localization.string(viewModel.selectedSortOption.accessibilityTitle)),
                     icon: .sort,
                     action: {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .derivatives, sheet: .sortBy)
-                        )
                         isSortShowing = true
                     }
                 )

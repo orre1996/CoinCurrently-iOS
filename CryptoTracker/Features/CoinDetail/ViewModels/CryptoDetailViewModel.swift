@@ -79,7 +79,6 @@ final class CryptoDetailViewModelImp: CryptoDetailViewModel, ChartHoverHosting {
     private let toplistRepository: ToplistRepository
     private let globalMarketRepository: GlobalMarketRepository
     private let storageManager: CachedStorageManager
-    private let analyticsManager: AnalyticsManager
     private let settingsManager: SettingsManager
     
     var hover = ChartHoverState()
@@ -124,14 +123,12 @@ final class CryptoDetailViewModelImp: CryptoDetailViewModel, ChartHoverHosting {
         toplistRepository: ToplistRepository = ToplistRepositoryImp.shared,
         globalMarketRepository: GlobalMarketRepository = GlobalMarketRepositoryImp.shared,
         storageManager: CachedStorageManager = CachedStorageManagerImp.shared,
-        analyticsManager: AnalyticsManager = AnalyticsManager.shared,
         settingsManager: SettingsManager = SettingsManager.shared
     ) {
         self.cryptoDetailRepository = cryptoDetailRepository
         self.toplistRepository = toplistRepository
         self.globalMarketRepository = globalMarketRepository
         self.storageManager = storageManager
-        self.analyticsManager = analyticsManager
         self.settingsManager = settingsManager
         
         self.cryptoInfo = cryptoInfo
@@ -435,13 +432,7 @@ final class CryptoDetailViewModelImp: CryptoDetailViewModel, ChartHoverHosting {
     
     func handleFavoriteButtonPressed() async {
         guard let toplistItem = cryptoInfo?.toToplist() else { return }
-        
-        if inFavoritesList {
-            analyticsManager.log(FavoriteRemoved(coinName: toplistItem.name ?? "", fromScreen: .cryptoDetail))
-        } else {
-            analyticsManager.log(FavoriteAdded(coinName: toplistItem.name ?? "", fromScreen: .cryptoDetail))
-        }
-        
+
         inFavoritesList.toggle()
         
         _ = await toplistRepository.favouriteButtonPressed(toplist: toplistItem)
@@ -606,18 +597,7 @@ final class CryptoDetailViewModelImp: CryptoDetailViewModel, ChartHoverHosting {
         
         let activityItemSource = ActivityControllerItemSource(title: "CoinCurrently", text: text)
         let activityViewController = UIActivityViewController(activityItems: [image, activityItemSource], applicationActivities: nil)
-        
-        activityViewController.completionWithItemsHandler = { activityType, completed, _, _ in
-            let typeKey = activityType?.rawValue ?? "none"
-            AnalyticsManager.shared.log(
-                AppShareActivityCompleted(
-                    fromScreen: .cryptoDetail,
-                    activityType: typeKey,
-                    completed: completed
-                )
-            )
-        }
-        
+
         if let popover = activityViewController.popoverPresentationController,
            let rootView = UIApplication.shared.window?.rootViewController?.view {
             popover.sourceView = rootView

@@ -35,9 +35,6 @@ struct CryptoDetailPortfolioView: View {
                     subTitle: Localization.format("Add your %@ transactions to start tracking your portfolio holdings here.", cryptoInfo?.name ?? ""),
                     buttonTitle: Localization.string("Add Transaction"),
                     buttonAction: {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .cryptoDetail, sheet: .portfolioAddTransactionType)
-                        )
                         showAddTransactionSheet = true
                     }
                 )
@@ -87,11 +84,6 @@ struct CryptoDetailPortfolioView: View {
                 .padding(12)
                 .onTapGesture {
                     viewModel.toggleHideData()
-                    if viewModel.hidePortfolioData {
-                        AnalyticsManager.shared.log(PortfolioDataHide(fromScreen: .cryptoDetail))
-                    } else {
-                        AnalyticsManager.shared.log(PortfolioDataShow(fromScreen: .cryptoDetail))
-                    }
                 }
                 .accessibilityLabel(Localization.string(viewModel.hidePortfolioData ? "Show portfolio data" : "Hide portfolio data"))
         }
@@ -296,9 +288,6 @@ struct CryptoDetailPortfolioView: View {
             Spacer(minLength: 16)
             
             Button(action: {
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .cryptoDetail, sheet: .portfolioAddTransactionType)
-                )
                 showAddTransactionSheet = true
             }, label: {
                 Image.add

@@ -13,9 +13,12 @@ struct ChartTypeButtonsView: View {
     @ScaledMetric private var scale: CGFloat = 1
     @State private var voiceOverChartTypeIndex = 0
     
-    let fromScreen: ScreenLabel
     let selectedGraphType: ChartTypes
     let isCandleChartEnabled: Bool
+    /// Global market charts have no price series.
+    var includesPriceChartType: Bool = true
+    /// NFT charts toggle fiat against the collection currency.
+    var togglesChartCurrency: Bool = false
     var inCompareScreen: Bool = false
     var isAlwaysSelectable: Bool = false
     let imageCase: ImageCase
@@ -23,19 +26,17 @@ struct ChartTypeButtonsView: View {
     let toggleCandleChart: () async -> Void
     
     private var chartTypeOptions: [(title: String, type: ChartTypes)] {
-        switch fromScreen {
-        case .globalMarket:
-            return [
-                ("Volume", .volume),
-                ("Market Cap", .mktCap)
-            ]
-        default:
+        if includesPriceChartType {
             return [
                 ("Price", .price),
                 ("Volume", .volume),
                 ("Market Cap", .mktCap)
             ]
         }
+        return [
+            ("Volume", .volume),
+            ("Market Cap", .mktCap)
+        ]
     }
     
     private var selectableChartTypes: [(title: String, type: ChartTypes)] {
@@ -157,11 +158,6 @@ struct ChartTypeButtonsView: View {
     }
     
     private func selectChartType(_ type: ChartTypes) {
-        if type != selectedGraphType {
-            AnalyticsManager.shared.log(
-                ChartTypeChanged(fromScreen: fromScreen, chartType: type)
-            )
-        }
         chartTypeAction(type)
     }
     
@@ -235,7 +231,7 @@ struct ChartTypeButtonsView: View {
     }
     
     private var candleChartToggleAccessibilityLabel: String {
-        if fromScreen == .nftDetail {
+        if togglesChartCurrency {
             return Localization.string(isCandleChartEnabled ? "Switch to Fiat chart" : "Switch to NFT chart")
         }
         return Localization.string(isCandleChartEnabled ? "Switch to line chart" : "Switch to candle chart")

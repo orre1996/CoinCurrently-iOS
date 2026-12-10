@@ -40,8 +40,7 @@ struct HomeViewModelTests {
             fearGreedRepository: MockVMFearGreedRepository(),
             gasFeesRepository: MockVMGasFeesRepository(),
             cachedStorageManager: emptyStorageManager(),
-            settingsManager: SettingsManager.shared,
-            analyticsManager: AnalyticsManager.shared
+            settingsManager: SettingsManager.shared
         )
     }
 }

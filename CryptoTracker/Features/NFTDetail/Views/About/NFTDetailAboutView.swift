@@ -61,7 +61,6 @@ struct NFTDetailAboutView: View {
             sections: sections,
             isLoading: isLoading,
             emptyStateMessage: "When information about this NFT collection appears, it'll show up here.",
-            fromScreen: .nftDetail,
             webUrl: $webUrl
         )
     }

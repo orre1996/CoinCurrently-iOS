@@ -86,8 +86,8 @@ struct NFTDetailScreen: View {
                             .padding(.horizontal, 16)
                             
                             ChartTypeButtonsView(
-                                fromScreen: .nftDetail,
                                 selectedGraphType: viewModel.currentChartType,
+                                togglesChartCurrency: true,
                                 isCandleChartEnabled: !viewModel.isChartFiat,
                                 inCompareScreen: false,
                                 isAlwaysSelectable: true,
@@ -156,7 +156,6 @@ struct NFTDetailScreen: View {
                             )
                             
                             ChartTimeframeButtonsView(
-                                fromScreen: .nftDetail,
                                 chartButtons: ChartButton.getButtons(from: .anHour, to: .aYear),
                                 selectedNumber: viewModel.selectedTimeFrame.rawValue,
                                 reader: reader,
@@ -178,7 +177,6 @@ struct NFTDetailScreen: View {
                                         currentCurrency: viewModel.currentCurrency,
                                         prices: viewModel.onlyPrices,
                                         timeChart: viewModel.selectedTimeFrame,
-                                        fromScreen: .nftDetail,
                                         chartCurrency: viewModel.selectedCurrency,
                                         isFiatSelected: viewModel.isChartFiat,
                                         multiplier: viewModel.multiplier,
@@ -196,7 +194,6 @@ struct NFTDetailScreen: View {
                                         headerLabel: "Market",
                                         showVolumeOverride: false,
                                         useExchangeStyle: true,
-                                        fromScreen: .nftDetail,
                                         selectedSortOption: viewModel.selectedSortOption,
                                         errorMessage: listSubject,
                                         isSortShowing: $isSortShowing
@@ -226,12 +223,6 @@ struct NFTDetailScreen: View {
                         if !accessibilityVoiceOverEnabled {
                             ScrollUpButton(
                                 action: {
-                                    AnalyticsManager.shared.log(
-                                        ScrollToTopPressed(
-                                            fromScreen: .nftDetail,
-                                            selectedTabName: currentPage.nftDetailPageTabName
-                                        )
-                                    )
                                     scrollToTop.toggle()
                                 },
                                 isVisible: showScrollToTopButton && currentPage == 2
@@ -285,19 +276,11 @@ struct NFTDetailScreen: View {
                await viewModel.getTickers()
             }
         }
-        .onChange(of: currentPage) { _, page in
-            AnalyticsManager.shared.log(
-                TabChanged(fromScreen: .nftDetail, selectedTabName: page.nftDetailPageTabName)
-            )
-        }
         .sheet(isPresented: $isSortShowing) {
             ToplistSortBySheet(
                 options: SortOption.nftDetailOptions,
                 selectedSortOption: viewModel.selectedSortOption,
                 newOptionSelected: { option in
-                    AnalyticsManager.shared.log(
-                        SortOptionSelected(fromScreen: .nftDetail, option: option)
-                    )
                     Task {
                         await viewModel.setNewSortOption(newSortOption: option)
                     }
@@ -308,9 +291,6 @@ struct NFTDetailScreen: View {
             CurrencyOptionsSheet(
                 selectedSortOption: selectedCurrency,
                 newOptionSelected: {
-                    AnalyticsManager.shared.log(
-                        CurrencySelected(fromScreen: .nftDetail, currency: $0.currency)
-                    )
                     selectedCurrency = $0
                 }
             )

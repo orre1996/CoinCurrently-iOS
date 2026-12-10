@@ -25,13 +25,6 @@ struct PortfolioTabPages: View {
                 allPrices: viewModel.allPrices,
                 hideData: viewModel.hideData,
                 navigateToCoin: {
-                    AnalyticsManager.shared.log(
-                        Navigate(
-                            fromScreen: .portfolio,
-                            toScreen: .cryptoDetail,
-                            coinName: $0.name ?? ""
-                        )
-                    )
                     navigationViewModel.navPath.append(
                         NavigationScreens.CryptoDetail(
                             currencyDataModel: $0.toCryptoDetail
@@ -49,27 +42,15 @@ struct PortfolioTabPages: View {
                 dateFilter: viewModel.transactions.dateFilter,
                 coinFilters: viewModel.transactions.coinFilters,
                 typeFilterPressed: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .portfolio, sheet: .portfolioTypeFilter)
-                    )
                     isSelectingTypeFilter = true
                 },
                 dateFilterPressed: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .portfolio, sheet: .portfolioDateFilter)
-                    )
                     isSelectingDateFilter = true
                 },
                 coinFilterPressed: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .portfolio, sheet: .portfolioCoinFilter)
-                    )
                     isSelectingCoinFilter = true
                 },
                 clearFilters: {
-                    AnalyticsManager.shared.log(
-                        ClearFilters(fromScreen: .portfolio)
-                    )
                     viewModel.transactions.dateFilter = .all
                     viewModel.transactions.typeFilters = []
                     viewModel.transactions.coinFilters = []
@@ -77,14 +58,8 @@ struct PortfolioTabPages: View {
                 },
                 showTransactionDetails: { event in
                     if let transaction = event as? PortfolioTransaction {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .portfolio, sheet: .portfolioTransactionDetails)
-                        )
                         selectedEvent = PortfolioEventWrapper.transaction(transaction)
                     } else if let swap = event as? PortfolioSwapTransaction {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .portfolio, sheet: .portfolioTransactionDetails)
-                        )
                         selectedEvent = PortfolioEventWrapper.swap(swap)
                     } else if event is AddressImport {
                         guard
@@ -93,14 +68,6 @@ struct PortfolioTabPages: View {
                         else {
                             return
                         }
-
-                        AnalyticsManager.shared.log(
-                            Navigate(
-                                fromScreen: .portfolio,
-                                toScreen: .walletDetails,
-                                coinName: coin.name ?? ""
-                            )
-                        )
 
                         navigationViewModel.navPath.append(
                             NavigationScreens.WalletDetails(
@@ -123,14 +90,6 @@ struct PortfolioTabPages: View {
                     else {
                         return
                     }
-
-                    AnalyticsManager.shared.log(
-                        Navigate(
-                            fromScreen: .portfolio,
-                            toScreen: .walletDetails,
-                            coinName: coin.name ?? ""
-                        )
-                    )
 
                     navigationViewModel.navPath.append(
                         NavigationScreens.WalletDetails(

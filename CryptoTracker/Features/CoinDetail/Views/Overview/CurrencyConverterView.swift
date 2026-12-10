@@ -9,7 +9,6 @@ import SwiftUI
 
 struct CurrencyConverterView: View {
     let cryptoDetailModel: CurrencyDataModel?
-    let fromScreen: ScreenLabel
     
     @Binding var isSelectingCurrency: Bool
     @Binding var selectedCurrency: CurrencyModel
@@ -130,9 +129,6 @@ struct CurrencyConverterView: View {
         CurrencyButton(
             currency: selectedCurrency,
             selectNewCurrency: {
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: fromScreen, sheet: .currencySelector)
-                )
                 isSelectingCurrency = true
             }
         )

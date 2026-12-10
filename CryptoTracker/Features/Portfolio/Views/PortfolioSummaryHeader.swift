@@ -70,11 +70,6 @@ struct PortfolioSummaryHeader: View {
                     .padding(12)
                     .onTapGesture {
                         viewModel.toggleHideData()
-                        if viewModel.hideData {
-                            AnalyticsManager.shared.log(PortfolioDataHide(fromScreen: .portfolio))
-                        } else {
-                            AnalyticsManager.shared.log(PortfolioDataShow(fromScreen: .portfolio))
-                        }
                     }
                     .accessibilityLabel(Localization.string(viewModel.hideData ? "Show portfolio data" : "Hide portfolio data"))
 

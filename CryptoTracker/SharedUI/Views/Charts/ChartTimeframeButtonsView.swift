@@ -14,7 +14,6 @@ struct ChartTimeframeButtonsView: View {
     
     @State private var isVoiceOverRunning = UIAccessibility.isVoiceOverRunning
 
-    let fromScreen: ScreenLabel
     let chartButtons: [ChartButton]
     let selectedNumber: Int
     let reader: GeometryProxy
@@ -139,9 +138,6 @@ struct ChartTimeframeButtonsView: View {
         guard selectedNumber != timeframe.timeChart.rawValue else { return }
         
         SettingsManager.shared.set(data: timeframe.timeChart, key: AppSettingKey.timeframe)
-        AnalyticsManager.shared.log(
-            TimeframeChanged(fromScreen: fromScreen, days: timeframe.days)
-        )
         
         Task {
             await action(timeframe)

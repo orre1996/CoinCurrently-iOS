@@ -165,21 +165,6 @@ final class AddTransactionViewModelImp: AddTransactionViewModel {
             await addTransaction(transaction: newTransaction)
         }
         
-        if isNewTransaction {
-            AnalyticsManager.shared.log(
-                TransactionAdded(
-                    fromScreen: .newPortfolioTransaction,
-                    coinName: currencyDetail?.name ?? ""
-                )
-            )
-        } else {
-            AnalyticsManager.shared.log(
-                TransactionEdited(
-                    fromScreen: .newPortfolioTransaction,
-                    coinName: currencyDetail?.name ?? ""
-                )
-            )
-        }
         
         NotificationCenter.default.post(
             Notification(

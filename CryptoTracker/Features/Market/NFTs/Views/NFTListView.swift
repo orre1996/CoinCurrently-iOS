@@ -84,9 +84,6 @@ struct NFTListView: View {
             if !accessibilityVoiceOverEnabled {
                 ScrollUpButton(
                     action: {
-                        AnalyticsManager.shared.log(
-                            ScrollToTopPressed(fromScreen: .nfts)
-                        )
                         nftsScrollToTop.toggle()
                     },
                     isVisible: showScrollToTopButton
@@ -143,7 +140,6 @@ struct NFTListView: View {
         .sheet(isPresented: $isSearchShowing) {
             SearchScreen(
                 screenCase: .search(list: .nfts),
-                fromScreen: .nfts,
                 isSheet: true,
                 highlightId: nil,
                 hideId: nil,
@@ -156,9 +152,6 @@ struct NFTListView: View {
                 options: SortOption.nftOptions,
                 selectedSortOption: viewModel.selectedSortOption,
                 newOptionSelected: { option in
-                    AnalyticsManager.shared.log(
-                        SortOptionSelected(fromScreen: .nfts, option: option)
-                    )
 
                     Task {
                         await viewModel.getNftToplist(
@@ -185,9 +178,6 @@ struct NFTListView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .tabDoubleTapped, object: nil)) { notification in
             if let index = notification.userInfo?[String.tabIndex] as? Int, index == 2, currentPage == 1 {
-                AnalyticsManager.shared.log(
-                    TabBarDoubleTapped(fromScreen: .nfts)
-                )
 
                 nftsScrollToTop.toggle()
             }
@@ -198,9 +188,6 @@ struct NFTListView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button(action: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .nfts, sheet: .coinSearch)
-                    )
                     isSearchShowing = true
                 }, label: {
                     Image.search
@@ -221,9 +208,6 @@ struct NFTListView: View {
                     accessibilityLabel: Localization.format("Sort, currently selected: %@", Localization.string(viewModel.selectedSortOption.accessibilityTitle)),
                     icon: .sort,
                     action: {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .nfts, sheet: .sortBy)
-                        )
                         isSortShowing = true
                     }
                 )
@@ -234,9 +218,6 @@ struct NFTListView: View {
                     icon: .chevronDown,
                     isEnabled: viewModel.nftPlatforms != nil,
                     action: {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .nfts, sheet: .platform)
-                        )
                         isPlatformsShowing = true
                     }
                 )

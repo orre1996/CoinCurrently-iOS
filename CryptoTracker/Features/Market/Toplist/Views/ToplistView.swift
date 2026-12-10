@@ -118,9 +118,6 @@ struct ToplistView: View {
             if !accessibilityVoiceOverEnabled {
                 ScrollUpButton(
                     action: {
-                        AnalyticsManager.shared.log(
-                            ScrollToTopPressed(fromScreen: .toplist)
-                        )
                         currenciesScrollToTop.toggle()
                     },
                     isVisible: showScrollToTopButton
@@ -157,7 +154,6 @@ struct ToplistView: View {
         .sheet(isPresented: $isSearchShowing) {
             SearchScreen(
                 screenCase: .search(list: .coins),
-                fromScreen: .toplist,
                 isSheet: true,
                 highlightId: nil,
                 hideId: nil,
@@ -170,9 +166,6 @@ struct ToplistView: View {
                 options: viewModel.category == nil ? SortOption.toplistOptions : SortOption.sectorOptions,
                 selectedSortOption: viewModel.selectedSortOption,
                 newOptionSelected: { option in
-                    AnalyticsManager.shared.log(
-                        SortOptionSelected(fromScreen: .toplist, option: option)
-                    )
                     
                     Task {
                         await viewModel.getToplist(
@@ -187,9 +180,6 @@ struct ToplistView: View {
             PriceChangeSheet(
                 selectedPriceChangeOption: viewModel.selectedPriceChangeOption,
                 newOptionSelected: { option in
-                    AnalyticsManager.shared.log(
-                        PriceChangeOptionSelected(fromScreen: .toplist, option: option)
-                    )
                     
                     Task {
                         if viewModel.selectedSortOption == .priceChangeDesc || viewModel.selectedSortOption == .priceChangeAsc {
@@ -208,9 +198,6 @@ struct ToplistView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .tabDoubleTapped, object: nil)) { notification in
             if let index = notification.userInfo?[String.tabIndex] as? Int, index == 2, currentPage == 0 {
-                AnalyticsManager.shared.log(
-                    TabBarDoubleTapped(fromScreen: .toplist)
-                )
                 
                 currenciesScrollToTop.toggle()
             }
@@ -245,9 +232,6 @@ struct ToplistView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button(action: {
-                    AnalyticsManager.shared.log(
-                        SheetOpened(fromScreen: .toplist, sheet: .coinSearch)
-                    )
                     isSearchShowing = true
                 }, label: {
                     Image.search
@@ -268,9 +252,6 @@ struct ToplistView: View {
                     accessibilityLabel: Localization.format("Sort, currently selected: %@", Localization.string(viewModel.selectedSortOption.accessibilityTitle)),
                     icon: .sort,
                     action: {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .toplist, sheet: .sortBy)
-                        )
                         isSortShowing = true
                     }
                 )
@@ -280,9 +261,6 @@ struct ToplistView: View {
                     accessibilityLabel: Localization.format("Timeframe, currently selected: %@", Localization.string(viewModel.selectedPriceChangeOption.accessibilityTimeframe)),
                     icon: .percent,
                     action: {
-                        AnalyticsManager.shared.log(
-                            SheetOpened(fromScreen: .toplist, sheet: .priceChange)
-                        )
                         isPriceChangeShowing = true
                     }
                 )
@@ -292,12 +270,6 @@ struct ToplistView: View {
                     accessibilityLabel: Localization.string("Open heatmap"),
                     icon: .heatmap,
                     action: {
-                        AnalyticsManager.shared.log(
-                            Navigate(
-                                fromScreen: viewModel.category == nil ? .toplist : .categoryDetail,
-                                toScreen: .heatmap
-                            )
-                        )
 
                         navigationViewModel.navPath.append(
                             NavigationScreens.Heatmap(category: viewModel.category)

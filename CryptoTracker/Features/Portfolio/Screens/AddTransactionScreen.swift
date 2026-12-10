@@ -111,16 +111,12 @@ struct AddTransactionScreen: View {
             CurrencyOptionsSheet(
                 selectedSortOption: viewModel.selectedCurrency,
                 newOptionSelected: {
-                    AnalyticsManager.shared.log(
-                        CurrencySelected(fromScreen: .newPortfolioTransaction, currency: $0.currency)
-                    )
                     viewModel.selectedCurrency = $0
                 }
             )
         }
         .sheet(item: $activeDatePicker) { mode in
             DateRangePickerSheet(
-                fromScreen: .newPortfolioTransaction,
                 dateComponents: mode.dateComponents,
                 initialDate: viewModel.date,
                 dateRange: viewModel.dateRange,
@@ -201,9 +197,6 @@ struct AddTransactionScreen: View {
                     CurrencyButton(
                         currency: viewModel.selectedCurrency,
                         selectNewCurrency: {
-                            AnalyticsManager.shared.log(
-                                SheetOpened(fromScreen: .newPortfolioTransaction, sheet: .currencySelector)
-                            )
                             isSelectingCurrency = true
                         }
                     )
@@ -271,9 +264,6 @@ struct AddTransactionScreen: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 UIApplication.shared.endEditing()
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .newPortfolioTransaction, sheet: .newTransactionDate)
-                )
                 activeDatePicker = .date
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -305,9 +295,6 @@ struct AddTransactionScreen: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 UIApplication.shared.endEditing()
-                AnalyticsManager.shared.log(
-                    SheetOpened(fromScreen: .newPortfolioTransaction, sheet: .newTransactionTime)
-                )
                 activeDatePicker = .time
             }
             .fixedSize(horizontal: false, vertical: true)

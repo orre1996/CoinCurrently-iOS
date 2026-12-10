@@ -51,7 +51,6 @@ class HomeViewModelImp: HomeViewModel {
     private let newCoinsRepository: NewCoinsRepository
     private let cachedStorageManager: CachedStorageManager
     private let settingsManager: SettingsManager
-    private let analyticsManager: AnalyticsManager
     
     var selectedFilter: CarouselFilter?
     var toplist: [Toplist]?
@@ -76,8 +75,7 @@ class HomeViewModelImp: HomeViewModel {
         fearGreedRepository: FearGreedRepository = FearGreedRepositoryImp.shared,
         gasFeesRepository: GasFeesRepository = GasFeesRepositoryImp.shared,
         cachedStorageManager: CachedStorageManager = CachedStorageManagerImp.shared,
-        settingsManager: SettingsManager = SettingsManager.shared,
-        analyticsManager: AnalyticsManager = AnalyticsManager.shared
+        settingsManager: SettingsManager = SettingsManager.shared
     ) {
         self.toplistRepository = toplistRepository
         self.cryptoDetailRepository = cryptoDetailRepository
@@ -89,7 +87,6 @@ class HomeViewModelImp: HomeViewModel {
         self.gasFeesRepository = gasFeesRepository
         self.cachedStorageManager = cachedStorageManager
         self.settingsManager = settingsManager
-        self.analyticsManager = analyticsManager
         let hasFavorites: Bool = settingsManager.get(key: AppSettingKey.hasHomeFavorites) ?? false
         selectedFilter = CarouselFilter.defaultHomeFilter(hasFavorites: hasFavorites)
     }
@@ -282,12 +279,6 @@ class HomeViewModelImp: HomeViewModel {
     func favouriteButtonPressed(toplistItem: Toplist?) async {
         guard let toplistItem else { return }
 
-        if favoritesList.contains(where: { $0.id == toplistItem.id }) {
-            analyticsManager.log(FavoriteRemoved(coinName: toplistItem.name ?? "", fromScreen: .home, carouselFilter: selectedFilter))
-        } else {
-            analyticsManager.log(FavoriteAdded(coinName: toplistItem.name ?? "", fromScreen: .home, carouselFilter: selectedFilter))
-        }
-           
         favoritesList = await toplistRepository.favouriteButtonPressed(toplist: toplistItem).sorted(by: { $0.market_cap_rank ?? 9999 < $1.market_cap_rank ?? 9999 })
         settingsManager.set(data: !favoritesList.isEmpty, key: AppSettingKey.hasHomeFavorites)
     }
